@@ -693,13 +693,16 @@ export default class CardManager extends EngineComponent {
     this.logger.debug("Using card", skillCard.id, skillCard.name);
 
     state[S.usedCard] = card;
-
+    
     this.engine.effectManager.triggerEffectsForPhase(
       state,
       "beforeCardUsed",
     );
 
     let conditionState = shallowCopy(state);
+
+    state[S.lastUsedCard] = state[S.usedCard];
+
     if (! state[S.nullifyCardUse]) {
       this.logger.debug("Applying cost", skillCard.cost);
     }
@@ -716,7 +719,7 @@ export default class CardManager extends EngineComponent {
       // and skip actions (but still emit cardUsed/afterCardUsed) if unmet.
       const conditions = this.getConditions(state, card);
       for (let i = 0; i < conditions.length; i++) {
-        if (!this.engine.evaluator.evaluateCondition(state, conditions[i])) {
+        if (!this.engine.evaluator.evaluateCondition(conditionState, conditions[i])) {
           skipActions = true;
           break;
         }
@@ -765,10 +768,10 @@ export default class CardManager extends EngineComponent {
       if (state[S.doubleCardEffectCards] && skillCard.rarity !== "L") {
         state[S.doubleCardEffectCards]--;
         state[S.effectInstanceId]++;
-        this.engine.effectManager.triggerEffects(state, actions, null, card);
+        this.engine.effectManager.triggerEffects(state, actions, conditionState, card);
       }
       state[S.effectInstanceId]++;
-      this.engine.effectManager.triggerEffects(state, actions, null, card);
+      this.engine.effectManager.triggerEffects(state, actions, conditionState, card);
       state[S.phase] = undefined;
     }
 
@@ -824,7 +827,6 @@ export default class CardManager extends EngineComponent {
       );
     }
 
-    state[S.lastUsedCard] = state[S.usedCard];
     state[S.usedCard] = null;
 
     this.logger.log(state, "entityEnd", {
