@@ -95,7 +95,7 @@ export default async function StagePage({ params }) {
 
   return (
     <article className={styles.page}>
-      <Link className={styles.back} href="/dex/reference/stages">
+      <Link className={styles.back} href="/dex/reference/stages" prefetch={false}>
         <FaChevronLeft aria-hidden="true" />
         {tPage("back", { category: tDex("tabs.stages") })}
       </Link>

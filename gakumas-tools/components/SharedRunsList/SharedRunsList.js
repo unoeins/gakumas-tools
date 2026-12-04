@@ -61,7 +61,7 @@ function SharedRunsList({ runs: listed, stageId = null, ranked = false }) {
     <ol className={styles.runs}>
       {runs.map((run, i) => (
         <li key={run.id} className={styles.run}>
-          <Link href={`/s/${run.id}`} className={styles.runLink}>
+          <Link href={`/s/${run.id}`} className={styles.runLink} prefetch={false}>
             {ranked && <span className={styles.rank}>{i + 1}</span>}
             <span className={styles.name}>{run.name || tRun("untitled")}</span>
             {run.sharedBy && (

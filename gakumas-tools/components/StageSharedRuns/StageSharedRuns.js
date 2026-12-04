@@ -216,7 +216,7 @@ function StageSharedRuns({ stageId, yourRun }) {
           const median = run.stats?.median;
           const row = (
             <li key={run.id}>
-              <Link href={`/s/${run.id}`} className={styles.row}>
+              <Link href={`/s/${run.id}`} className={styles.row} prefetch={false}>
                 <span className={styles.rank}>{i + 1}</span>
                 {card ? (
                   <Image
@@ -278,6 +278,7 @@ function StageSharedRuns({ stageId, yourRun }) {
                 query: { stage: String(stageId), sort: "top" },
               }}
               className={styles.seeAll}
+              prefetch={false}
             >
               {t("seeAll")}
             </Link>

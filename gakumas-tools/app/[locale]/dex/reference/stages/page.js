@@ -31,7 +31,7 @@ export default async function StagesPage({ params }) {
           <ul className={styles.list}>
             {stages.map((stage) => (
               <li key={stage.id}>
-                <Link href={stagePath(stage.id)} className={styles.row}>
+                <Link href={stagePath(stage.id)} className={styles.row} prefetch={false}>
                   <span className={styles.name}>
                     {formatStageName(stage, tStage)}
                   </span>

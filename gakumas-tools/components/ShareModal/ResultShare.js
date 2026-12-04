@@ -80,6 +80,7 @@ export default function ResultShare({
               query: { stage: String(run.loadout.stageId) },
             }}
             onClick={closeModal}
+            prefetch={false}
           >
             {t("seeOthers")}
           </Link>

@@ -37,7 +37,7 @@ export default async function DexHubPage({ params }) {
     <ul className={styles.hub}>
       {CATEGORIES.map(({ key, href, icon }) => (
         <li key={key}>
-          <Link href={href} className={styles.card}>
+          <Link href={href} className={styles.card} prefetch={false}>
             <span className={styles.icon}>{icon}</span>
             <div className={styles.text}>
               <span className={styles.title}>

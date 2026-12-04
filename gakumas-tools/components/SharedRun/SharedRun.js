@@ -180,6 +180,7 @@ function SharedRun({ run: shared }) {
             pathname: "/shared",
             query: { stage: String(loadout.stageId) },
           }}
+          prefetch={false}
         >
           {t("moreForStage")}
         </Link>

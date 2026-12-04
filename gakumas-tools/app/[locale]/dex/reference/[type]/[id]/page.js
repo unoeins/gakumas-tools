@@ -36,7 +36,7 @@ export default async function EntityPage({ params }) {
 
   return (
     <article className={styles.page}>
-      <Link className={styles.back} href={`/dex/reference/${type}`}>
+      <Link className={styles.back} href={`/dex/reference/${type}`} prefetch={false}>
         <FaChevronLeft aria-hidden="true" />
         {t("back", { category })}
       </Link>
