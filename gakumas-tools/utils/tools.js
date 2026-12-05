@@ -10,6 +10,7 @@ import {
 } from "react-icons/fa6";
 
 export const TOOLS = {
+  /*
   produceRankCalculator: {
     icon: <FaCalculator />,
     path: "/calculator",
@@ -25,6 +26,7 @@ export const TOOLS = {
     path: "/dex",
     pinnable: true,
   },
+  */
   memories: {
     icon: <FaFilm />,
     path: "/memories",
@@ -40,6 +42,7 @@ export const TOOLS = {
     path: "/contest-player",
     pinnable: true,
   },
+  /*
   rehearsal: {
     icon: <FaChartSimple />,
     path: "/rehearsal",
@@ -50,4 +53,5 @@ export const TOOLS = {
     path: "/shared",
     pinnable: true,
   },
+  */
 };

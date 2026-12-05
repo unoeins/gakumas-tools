@@ -536,7 +536,7 @@ export default function Simulator() {
         )}
 
         {/* Under the result, in its column, so it never takes a column of its own. */}
-        <div className={styles.stageSharedRuns} data-export-hide="true">
+        {/* <div className={styles.stageSharedRuns} data-export-hide="true">
           <StageSharedRuns
             stageId={stage.id}
             yourRun={
@@ -548,7 +548,7 @@ export default function Simulator() {
                 : null
             }
           />
-        </div>
+        </div> */}
       </div>
     </div>
   );
