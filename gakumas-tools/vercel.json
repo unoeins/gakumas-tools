@@ -1,1 +1,4 @@
-{ "git": { "deploymentEnabled": true } }
+{
+  "git": { "deploymentEnabled": true },
+  "skipMiddlewareRequestBody": true
+}
