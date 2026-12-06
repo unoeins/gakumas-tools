@@ -1,5 +1,7 @@
 import { routing } from "@/i18n/routing";
+import { EVENTS, EVENTS_RELEASED } from "@/utils/events";
 import { alternateLanguages, localePath } from "@/utils/localeUrls";
+import { pIdolPaths } from "@/utils/pIdolReference";
 import { referencePaths } from "@/utils/referenceEntities";
 import { stagePaths } from "@/utils/stageReference";
 
@@ -25,11 +27,19 @@ const PATHS = [
   "/contest-player",
   // "/rehearsal",
   // "/shared",
+  // "/hif-top100",
+  // ...(EVENTS_RELEASED ? ["/events"] : []),
   // "/estimator",
 ];
 
 export default function sitemap() {
-  return [...PATHS].flatMap((path) =>
+  return [
+    ...PATHS,
+    // ...(EVENTS_RELEASED ? EVENTS : []).map((event) => `/events/${event.id}`),
+    // ...referencePaths(),
+    // ...pIdolPaths(),
+    // ...stagePaths(),
+  ].flatMap((path) =>
     routing.locales.map((locale) => ({
       url: localePath(locale, path, { absolute: true }),
       priority: path === "/" ? 1.0 : 0.7,

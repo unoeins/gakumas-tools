@@ -3,12 +3,14 @@ import { PItems, SkillCards } from "gakumas-data";
 import gkImg from "gakumas-images";
 import { CustomizationCounts } from "@/components/EntityIcon";
 import Image from "@/components/Image";
-import { formatScore } from "./helpers";
+import { formatDelta, formatScore, whenUsedDelta } from "./helpers";
 import styles from "./SimulatorStats.module.scss";
 
-function Row({ row, numRuns }) {
+function Row({ row, numRuns, runTotalScore }) {
   const isPItem = row.type === "pItem";
-  const entity = isPItem ? PItems.getById(row.id) : SkillCards.getById(row.id);
+  const entity = isPItem
+    ? PItems.getById(row.id)
+    : SkillCards.getAtLevel(row.id, row.level);
   if (!entity) return null;
   const usePct = row.draw ? (row.use / row.draw) * 100 : null;
   const score = row.score / numRuns;
@@ -36,6 +38,11 @@ function Row({ row, numRuns }) {
         {usePct == null ? "—" : `${usePct.toFixed(1)}%`}
       </td>
       <td className={styles.numericCell}>{formatScore(score)}</td>
+      {runTotalScore !== undefined && (
+        <td className={styles.numericCell}>
+          {formatDelta(whenUsedDelta(row, numRuns, runTotalScore))}
+        </td>
+      )}
     </tr>
   );
 }

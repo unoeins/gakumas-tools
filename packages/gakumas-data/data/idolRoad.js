@@ -3,6 +3,7 @@ import IDOL_ROAD_PATTERN_STAGES from "../csv/idol_road_pattern_stages.csv";
 import IDOL_ROAD_STAGES from "../csv/idol_road_stages.csv";
 import IDOL_ROAD_EFFECTS from "../csv/idol_road_effects.csv";
 import IDOL_ROAD_P_IDOL_EFFECTS from "../csv/idol_road_p_idol_effects.csv";
+import IDOL_ROAD_TEXTS from "../csv/idol_road_texts.csv";
 import { deserializeEffectSequence } from "../utils/effects";
 import PIdols from "./pIdols";
 import Stages from "./stages";
@@ -23,6 +24,10 @@ import Stages from "./stages";
 // - idol_road_p_idol_effects.csv: the おすすめ効果 a P-idol's memory shows
 //   at the stage's formation, where it isn't the P-idol's own (Idol Road
 //   has no 温存 branch: 美鈴's 温存 P-idols enter as 強気 or 全力).
+// - idol_road_texts.csv: the 応援/トラブル lines as the game words them,
+//   per stage, recommended effect and turn. They are shown, never
+//   simulated. A kind "pItem" row is the stage's P-item, as its 詳細
+//   shows it: no turn, its name on the first line, then its text.
 // The stage's plan is the P-idol's. A stage or idol with no row keeps the
 // values on its stages.csv row.
 
@@ -51,6 +56,7 @@ export function createIdolRoad(
   patternStageRows = [],
   stageNumberOf = stageNumber,
   pIdolEffectRows = [],
+  textRows = [],
 ) {
   const effectByPIdol = Object.create(null);
   for (const row of pIdolEffectRows) {
@@ -101,6 +107,30 @@ export function createIdolRoad(
     return (pIdol && patternByIdol[pIdol.idolId]) || null;
   }
 
+  const textsByStage = Object.create(null);
+  for (const row of textRows) {
+    const branches = (textsByStage[row.stageId] ??= []);
+    let branch = branches.find(
+      (b) => b.recommendedEffect === row.recommendedEffect,
+    );
+    if (!branch) {
+      branch = { recommendedEffect: row.recommendedEffect, lines: [] };
+      branches.push(branch);
+    }
+    const turn = parseInt(row.turn, 10);
+    branch.lines.push({
+      turn: Number.isNaN(turn) ? null : turn,
+      kind: row.kind || null,
+      text: row.text,
+    });
+  }
+  for (const branches of Object.values(textsByStage)) {
+    for (const branch of branches) {
+      // The stage P-item (no turn) comes first, then the lines by turn.
+      branch.lines.sort((a, b) => (a.turn ?? 0) - (b.turn ?? 0));
+    }
+  }
+
   return {
     // The pattern ("A", "B") of the P-idol's road, or null if not known.
     getPattern,
@@ -110,6 +140,13 @@ export function createIdolRoad(
     getStageIds(pIdolId) {
       const pattern = getPattern(pIdolId);
       return pattern ? stageIdsByPattern[pattern] || [] : null;
+    },
+
+    // The stage's 応援/トラブル lines in in-game wording, one entry per
+    // recommended effect, each line with its turn and kind ("support",
+    // "trouble", or null when the game's kind wasn't recorded).
+    getStageTexts(stageId) {
+      return textsByStage[stageId] || [];
     },
 
     // Returns the stage as the given P-idol plays it. Stages that aren't
@@ -129,6 +166,13 @@ export function createIdolRoad(
         resolved.effects = [...(stage.effects || []), ...supportEffects];
       }
       return resolved;
+    },
+
+    // The おすすめ効果 the P-idol enters Idol Road stages with, or null for
+    // unknown P-idols.
+    getRecommendedEffect(pIdolId) {
+      const pIdol = PIdols.getById(pIdolId);
+      return pIdol ? branchOf(pIdol) : null;
     },
 
     // What the data lacks for the given P-idol on an Idol Road stage:
@@ -161,6 +205,7 @@ const IdolRoad = createIdolRoad(
   IDOL_ROAD_PATTERN_STAGES,
   undefined,
   IDOL_ROAD_P_IDOL_EFFECTS,
+  IDOL_ROAD_TEXTS,
 );
 
 export default IdolRoad;

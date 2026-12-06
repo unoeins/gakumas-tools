@@ -1,8 +1,8 @@
-import { PItems, SkillCards } from "gakumas-data";
+import { PItems } from "gakumas-data";
 import { DEFAULT_EFFECTS, EFFECT_SOURCES, S } from "../constants";
 import EngineComponent from "./EngineComponent";
 import { isPIdolPItemEffect } from "./BuffManager";
-import { shallowCopy } from "../utils";
+import { shallowCopy, skillCardLogEntity, skillCardOf } from "../utils";
 import { normalizeEffect } from "../normalizeEffect";
 
 function anyHasConditions(effects) {
@@ -66,10 +66,19 @@ export default class EffectManager extends EngineComponent {
         });
         state[S.effectInstanceId]++;
       }
-    }
 
-    // Set HIF ability effects
-    for (let c = 0; c < configs.length; c++) {
+      // Memory abilities hold for the whole stage, like P-items.
+      const { memoryAbilityEffects = [] } = configs[c].idol;
+      for (let i = 0; i < memoryAbilityEffects.length; i++) {
+        this.setEffects(state, memoryAbilityEffects[i], {
+          type: "memoryAbility",
+          idx: i,
+          primary: true,
+        });
+        state[S.effectInstanceId]++;
+      }
+
+      // Set HIF ability effects
       const { hifAbilityIds } = configs[c].idol;
       for (let i = 0; i < hifAbilityIds.length; i++) {
         const skillCard = SkillCards.getById(hifAbilityIds[i]);
@@ -89,15 +98,14 @@ export default class EffectManager extends EngineComponent {
 
   initializeCardEffects(state) {
     for (let i = 0; i < state[S.cardMap].length; i++) {
-      const skillCardId = state[S.cardMap][i].id;
+      const entry = state[S.cardMap][i];
 
-      const skillCard = SkillCards.getById(skillCardId);
+      const skillCard = skillCardOf(entry);
       const cardEffects = this.engine.cardManager.getLines(state, i, "effects");
       if (cardEffects.length) {
         this.logger.debug("Setting card effects", skillCard.name, cardEffects);
         this.setEffects(state, cardEffects, {
-          type: "skillCard",
-          id: skillCardId,
+          ...skillCardLogEntity(entry),
           idx: i,
           primary: true,
         });
@@ -298,8 +306,7 @@ export default class EffectManager extends EngineComponent {
           [effect],
           source != null && sourceType === EFFECT_SOURCES.SKILL_CARD
             ? {
-                type: "skillCardEffect",
-                id: state[S.cardMap][source].id,
+                ...skillCardLogEntity(state[S.cardMap][source], "skillCardEffect"),
                 idx: source,
               }
             : source != null && sourceType === EFFECT_SOURCES.P_ITEM
@@ -436,8 +443,7 @@ export default class EffectManager extends EngineComponent {
           switch (sourceType) {
             case EFFECT_SOURCES.SKILL_CARD:
               inheritedSource = {
-                type: "skillCardEffect",
-                id: state[S.cardMap][source].id,
+                ...skillCardLogEntity(state[S.cardMap][source], "skillCardEffect"),
                 idx: source,
               };
               break;

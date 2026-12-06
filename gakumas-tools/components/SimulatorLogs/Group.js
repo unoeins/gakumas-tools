@@ -12,7 +12,7 @@ function Group({ entity, childLogs, idolId, pendingDecision, onDecision }) {
   let resolvedEntity = null;
   if (entity.type == "skillCard" || entity.type == "skillCardEffect" ||
       entity.type == "hifAbility") {
-    resolvedEntity = SkillCards.getById(entity.id);
+    resolvedEntity = SkillCards.getAtLevel(entity.id, entity.level);
   } else if (entity.type == "pItem" || entity.type == "pItemEffect") {
     resolvedEntity = PItems.getById(entity.id);
   } else if (entity.type == "pDrink" || entity.type == "pDrinkEffect") {

@@ -1,6 +1,7 @@
 "use client";
 import { memo, useContext, useEffect, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { FaChevronDown } from "react-icons/fa6";
 import { PIdols, SkillCards } from "gakumas-data";
@@ -14,15 +15,28 @@ import SimulationRunsContext from "@/contexts/SimulationRunsContext";
 import { MAX_NAME_LENGTH } from "@/utils/apiValidation";
 import { Link } from "@/i18n/routing";
 import c from "@/utils/classNames";
-import { getIdolName } from "@/utils/simulationRun";
-import { isListableStageId, placeAmongRuns } from "@/utils/stageListing";
+import { countUse } from "@/utils/countUse";
+import {
+  LIST_RETURN_PARAM,
+  keepPendingListing,
+  listReturnUrl,
+  takePendingListing,
+} from "@/utils/pendingListing";
+import { getIdolName, pIdolLabel } from "@/utils/simulationRun";
+import {
+  isListableStageId,
+  placeAmongRuns,
+  stageSeason,
+} from "@/utils/stageListing";
 import styles from "./StageSharedRuns.module.scss";
 
 // Runs other players listed for the stage being simulated, best first. Closed
 // until opened, so it costs nothing unless someone looks. yourRun is the
 // result on screen, if it's for this loadout: it gets a row of its own at the
 // place its median would take, so a player sees where they stand, and can list
-// it there (save, share and show on the stage's page) in one step.
+// it there (save, share and show on the stage's page) in one step. Listing
+// signed out signs in first; the run is kept for the tab meanwhile, and on the
+// way back (?list=1) the panel opens on it, ready to name and list.
 // "Opened by N players", or nothing if no one else has opened it yet.
 function openedByText(tRun, run) {
   if (!(run.openedBy > 0)) return null;
@@ -31,7 +45,15 @@ function openedByText(tRun, run) {
     : tRun("openedBy", { count: run.openedBy });
 }
 
-function StageSharedRuns({ stageId, yourRun }) {
+// An Idol Road stage is ranked per P-idol, as in the game: one board per
+// STAGE for each P-idol, so perPIdol shows only pIdolId's runs (and asks for
+// a P-idol when the loadout has none).
+function StageSharedRuns({
+  stageId,
+  perPIdol = false,
+  pIdolId = null,
+  yourRun: runOnScreen,
+}) {
   const t = useTranslations("StageSharedRuns");
   const tDex = useTranslations("Dex");
   const tRun = useTranslations("SharedRun");
@@ -43,23 +65,50 @@ function StageSharedRuns({ stageId, yourRun }) {
   const { listRun } = useContext(SimulationRunsContext);
   // { runId, step: "naming" | "busy" | "done" | "error", name }
   const [listing, setListing] = useState(null);
+  // Back from signing in to list a run: read at mount, before the simulator
+  // rewrites the URL. The run kept for it stands in for the result on screen
+  // (gone with the page) until there's a new one.
+  const searchParams = useSearchParams();
+  const [returning] = useState(
+    () => searchParams?.get(LIST_RETURN_PARAM) == "1",
+  );
+  const [pendingRun, setPendingRun] = useState(null);
+  useEffect(() => {
+    if (!returning) return;
+    let run = null;
+    try {
+      run = takePendingListing(window.sessionStorage, stageId);
+    } catch {
+      // Storage blocked: nothing was kept.
+    }
+    if (!run) return;
+    setPendingRun(run);
+    setOpen(true);
+    setListing({ runId: run.id, step: "naming", name: "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [returning]);
+  const yourRun = runOnScreen || pendingRun;
 
   const yourMedian = yourRun?.stats?.median;
   const yourListing = listing?.runId === yourRun?.id ? listing : null;
 
-  const runs = byStage[stageId];
+  const board = perPIdol ? pIdolId : null;
+  const season = stageSeason(stageId);
+  const needsPIdol = perPIdol && !board;
+  const key = board ? `${stageId}:${board}` : String(stageId);
+  const runs = byStage[key];
 
   useEffect(() => {
-    if (!open || !isListableStageId(stageId) || runs) return;
+    if (!open || !isListableStageId(stageId) || needsPIdol || runs) return;
     let cancelled = false;
     setFailed(false);
-    fetch(`/api/share?stage=${stageId}`)
+    fetch(`/api/share?stage=${stageId}${board ? `&pIdol=${board}` : ""}`)
       .then((res) => {
         if (!res.ok) throw new Error(`GET /api/share failed with ${res.status}`);
         return res.json();
       })
       .then((list) => {
-        if (!cancelled) setByStage((cur) => ({ ...cur, [stageId]: list }));
+        if (!cancelled) setByStage((cur) => ({ ...cur, [key]: list }));
       })
       .catch((err) => {
         console.error(err);
@@ -68,16 +117,28 @@ function StageSharedRuns({ stageId, yourRun }) {
     return () => {
       cancelled = true;
     };
-  }, [open, stageId, runs]);
+  }, [open, stageId, board, needsPIdol, key, runs]);
 
   if (!isListableStageId(stageId)) return null;
 
   function startListing() {
+    countUse("stageListStarted");
     if (status !== "authenticated") {
+      const run = yourRun;
       setModal(
         <ConfirmModal
           message={t("signInToList")}
-          onConfirm={() => signIn("discord")}
+          onConfirm={() => {
+            countUse("stageListSignIn");
+            try {
+              keepPendingListing(window.sessionStorage, run, stageId);
+            } catch {
+              // Storage blocked: they come back to List again.
+            }
+            signIn("discord", {
+              callbackUrl: listReturnUrl(window.location.href),
+            });
+          }}
         />,
       );
       return;
@@ -92,9 +153,10 @@ function StageSharedRuns({ stageId, yourRun }) {
     setListing({ ...yourListing, step: "busy" });
     try {
       await listRun(run, name);
+      countUse("stageListed");
       setListing({ runId: run.id, step: "done" });
       // Fetch again, so the run shows with the stats the server simulated.
-      setByStage(({ [stageId]: _, ...rest }) => rest);
+      setByStage(({ [key]: _, ...rest }) => rest);
     } catch (err) {
       console.error(err);
       setListing({ ...yourListing, step: "error" });
@@ -191,7 +253,8 @@ function StageSharedRuns({ stageId, yourRun }) {
   );
 
   let body;
-  if (failed) body = <div className={styles.note}>{t("failed")}</div>;
+  if (needsPIdol) body = <div className={styles.note}>{t("pickPIdol")}</div>;
+  else if (failed) body = <div className={styles.note}>{t("failed")}</div>;
   else if (!runs) body = <div className={styles.note}>{t("loading")}</div>;
   else if (!runs.length) {
     body = (
@@ -265,7 +328,11 @@ function StageSharedRuns({ stageId, yourRun }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <span>{t("title")}</span>
+        <span>
+          {board
+            ? t("titlePIdol", { pIdol: pIdolLabel(board) || "" })
+            : t("title")}
+        </span>
         <FaChevronDown className={c(styles.chevron, open && styles.open)} />
       </button>
       {open && (
@@ -275,7 +342,11 @@ function StageSharedRuns({ stageId, yourRun }) {
             <Link
               href={{
                 pathname: "/shared",
-                query: { stage: String(stageId), sort: "top" },
+                query: {
+                  stage: String(stageId),
+                  sort: "top",
+                  ...(board ? { pIdol: String(board) } : {}),
+                },
               }}
               className={styles.seeAll}
               prefetch={false}
@@ -283,11 +354,20 @@ function StageSharedRuns({ stageId, yourRun }) {
               {t("seeAll")}
             </Link>
           )}
+          {season && (
+            <Link
+              href={{ pathname: "/shared", query: { season: String(season) } }}
+              className={styles.seeAll}
+            >
+              {t("seeSeason", { season })}
+            </Link>
+          )}
           {yourListing?.step == "done" ? (
             <div className={styles.hint}>{t("listedNote")}</div>
           ) : (
             // With your result's row on screen, its own button lists it.
-            !yourRow && <div className={styles.hint}>{t("howToList")}</div>
+            !yourRow &&
+            !needsPIdol && <div className={styles.hint}>{t("howToList")}</div>
           )}
         </div>
       )}

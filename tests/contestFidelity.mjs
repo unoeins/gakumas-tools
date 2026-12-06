@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SkillCards, Stages } from "gakumas-data";
-import { IdolConfig, StageEngine, S } from "gakumas-engine";
-import { hasIngameFixtures, loadIngameFixture } from "./ingameFixtures.mjs";
+import { Stages } from "gakumas-data";
+import { IdolConfig, StageEngine, S, skillCardOf } from "gakumas-engine";
+import {
+  fixtureCard,
+  fixtureCardOf,
+  hasIngameFixtures,
+  isFixtureCard,
+  loadIngameFixture,
+} from "./ingameFixtures.mjs";
 
 const FIXTURES = [
   "contest-rehearsal-s55-temari",
@@ -128,6 +134,17 @@ const FIXTURES = [
   "contest-rehearsal-s56-misuzu-5334-5364",
   "contest-rehearsal-s56-misuzu-8187-6372",
   "contest-rehearsal-s56-tsubame-5301",
+  "contest-rehearsal-s56-misuzu-8187-9423",
+  "contest-rehearsal-s56-misuzu-8187-6372-2",
+  "contest-rehearsal-s56-saki-7932-2",
+  "contest-rehearsal-s56-saki-7932-3",
+  "contest-rehearsal-s56-saki-7932-4",
+  "contest-rehearsal-s56-temari-5319-5613-2",
+  "contest-rehearsal-s56-saki-7935-6552-2",
+  "contest-rehearsal-s56-temari-5319-5613-3",
+  "contest-rehearsal-s56-temari-5319-5613-4",
+  "contest-rehearsal-s56-saki-7935-6552-3",
+  "contest-rehearsal-s56-saki-7935-6552-4",
 ];
 
 function getTypeMultipliers(capture) {
@@ -139,13 +156,18 @@ function getTypeMultipliers(capture) {
 }
 
 function createEngine(capture, play) {
-  const cardIds = new Set(
-    play.actions.map((action) => action.cardId).filter((id) => id !== null),
-  );
+  // One copy of each card the play names, in the order first named.
+  const cardIds = [];
+  for (const { cardId } of play.actions) {
+    if (cardId === null) continue;
+    if (!cardIds.some((id) => isFixtureCard(fixtureCard(id), cardId))) {
+      cardIds.push(cardId);
+    }
+  }
   const idol = new IdolConfig({
     params: [0, 0, 0, capture.startingStamina ?? capture.initial.stamina],
     pItemIds: capture.pItemIds ?? [],
-    skillCardIdGroups: [capture.skillCardIds ?? [...cardIds]],
+    skillCardIdGroups: [capture.skillCardIds ?? cardIds],
   });
   const engine = new StageEngine({
     idol,
@@ -176,7 +198,7 @@ function stackDeck(state, cardIds) {
   for (const id of cardIds) {
     const card = state[S.cardMap].findIndex(
       (c, i) =>
-        c.id == id &&
+        isFixtureCard(c, id) &&
         !state[S.removedCards].includes(i) &&
         !picked.includes(i) &&
         !state[S.handCards].includes(i),
@@ -197,11 +219,12 @@ function playAction(engine, state, action, turn, nextHand) {
     return engine.endTurn(state);
   }
 
-  assert.equal(SkillCards.getById(action.cardId).name, action.name);
+  assert.equal(skillCardOf(fixtureCard(action.cardId)).name, action.name);
 
   // Once-per-stage cards used twice come from two copies in the deck.
   const card = state[S.cardMap].findIndex(
-    (c, i) => c.id == action.cardId && !state[S.removedCards].includes(i),
+    (c, i) =>
+      isFixtureCard(c, action.cardId) && !state[S.removedCards].includes(i),
   );
   assert.ok(card >= 0, `${action.name} removed`);
   putInHand(state, card);
@@ -232,7 +255,7 @@ function replay(capture, play) {
     for (const [field, value] of Object.entries(action.expected)) {
       let actual = state[S[field]];
       if (field === "heldCards") {
-        actual = actual.map((card) => state[S.cardMap][card].id);
+        actual = actual.map((card) => fixtureCardOf(state[S.cardMap][card]));
       }
       assert.deepEqual(
         actual,

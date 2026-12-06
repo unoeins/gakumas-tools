@@ -63,12 +63,17 @@
   }
 }
 
-.pasteButton {
+.paste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: tokens.$space-2;
   margin-top: tokens.$space-3;
-  padding: tokens.$space-3;
-  border: 1.5px dashed tokens.$surface-border-strong;
-  border-radius: tokens.$radius-lg;
-  background-color: tokens.$fill-subtle;
+}
+
+.pasteHint {
+  color: tokens.$surface-ink-muted;
+  font-size: tokens.$text-sm;
 }
 
 .feedback {

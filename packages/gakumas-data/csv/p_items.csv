@@ -524,3 +524,15 @@ id,name,rarity,upgraded,plan,mode,sourceType,pIdolId,welfare,effects
 523,轟く名前+,SSR,TRUE,anomaly,stage,pIdol,168,FALSE,"at:afterCardUsed { if:fullPowerTimes>=1 & cardHasEffect(strength) { effectCounter+=1; if:effectCounter%3==2 { setStance(preservation2); setStrengthEffectBuff(0.3); genki+=14; limit:2 } } }"
 524,変身ヒーローズ,SR,FALSE,anomaly,produce,support,,FALSE,
 525,協力シューティング,SSR,FALSE,anomaly,produce,support,,TRUE,
+692,花もじゃ（黄）,SSR,FALSE,anomaly,stage,produce,,FALSE,"at:startOfStage { target:all { g.score+=12 }; limit:1 }"
+568,花ロボ（黄）,SSR,FALSE,sense,stage,produce,,FALSE,"at:startOfStage { concentration+=3; goodConditionTurns+=3; limit:1 }; at:startOfStage { concentration+=3; goodConditionTurns+=3; limit:1 }"
+572,花もじゃ（黄）,SSR,FALSE,sense,stage,produce,,FALSE,"at:startOfStage { concentration+=6; goodConditionTurns+=6; limit:1 }"
+628,花ロボ（黄）,SSR,FALSE,logic,stage,produce,,FALSE,"at:startOfStage { goodImpressionTurns+=3; motivation+=3; limit:1 }; at:startOfStage { goodImpressionTurns+=3; motivation+=3; limit:1 }"
+688,花ロボ（黄）,SSR,FALSE,anomaly,stage,produce,,FALSE,"at:startOfStage { target:all { g.score+=6 }; limit:1 }; at:startOfStage { target:all { g.score+=6 }; limit:1 }"
+632,花もじゃ（黄）,SSR,FALSE,logic,stage,produce,,FALSE,"at:startOfStage { goodImpressionTurns+=6; motivation+=6; limit:1 }"
+634,メダルもじゃ（黄）,SSR,FALSE,logic,stage,produce,,FALSE,"at:startOfStage { goodImpressionTurns+=6; motivation+=6; limit:1 }"
+694,メダルもじゃ（黄）,SSR,FALSE,anomaly,stage,produce,,FALSE,"at:startOfStage { target:all { g.score+=12 }; limit:1 }"
+574,メダルもじゃ（黄）,SSR,FALSE,sense,stage,produce,,FALSE,"at:startOfStage { concentration+=6; goodConditionTurns+=6; limit:1 }"
+630,羽ロボ（黄）,SSR,FALSE,logic,stage,produce,,FALSE,"at:startOfStage { goodImpressionTurns+=6; motivation+=6; limit:1 }"
+635,羽もじゃ（黄）,SSR,FALSE,logic,stage,produce,,FALSE,"at:startOfStage { goodImpressionTurns+=6; motivation+=6; limit:1 }"
+695,羽もじゃ（黄）,SSR,FALSE,anomaly,stage,produce,,FALSE,"at:startOfStage { target:all { g.score+=12 }; limit:1 }"

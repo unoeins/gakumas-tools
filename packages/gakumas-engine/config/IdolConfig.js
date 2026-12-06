@@ -1,12 +1,13 @@
 import {
   Customizations,
+  deserializeEffectSequence,
   PDrinks,
   PIdols,
   PItems,
   SkillCards,
   Stages,
 } from "gakumas-data";
-import { getBaseId, isUniqueCard } from "../utils";
+import { getBaseId, isUniqueCard, skillCardOf } from "../utils";
 
 export const MAX_P_DRINKS = 4;
 
@@ -22,6 +23,7 @@ export default class IdolConfig {
       skillCardIdGroups,
       customizationGroups,
       startStamina,
+      memoryAbilities,
       skillCardIdOrderGroups = [],
       customizationOrderGroups = [],
       removedCardOrder = "random",
@@ -34,7 +36,12 @@ export default class IdolConfig {
     let k = 0;
     for (let i = 0; i < skillCardIdGroups.length; i++) {
       for (let j = 0; j < skillCardIdGroups[i].length; j++) {
-        if (skillCardIdGroups[i][j]) {
+        // An entry is a card id, or { id, level: 2 } for a ++ card (only an
+        // in-game replay has one: the game shows ++ cards only mid-stage).
+        const entry = skillCardIdGroups[i][j];
+        const id = entry?.id ?? entry;
+        const level = entry?.level == 2 ? 2 : undefined;
+        if (id) {
           let customizations = customizationGroups?.[i]?.[j];
           if (customizations) {
             customizations = { ...customizations };
@@ -44,12 +51,10 @@ export default class IdolConfig {
               }
             });
           }
-          cards.push({
-            id: skillCardIdGroups[i][j],
-            customizations,
-            index: k,
-          });
-          skillCardIds.push(skillCardIdGroups[i][j]);
+          const card = { id, customizations, index: k };
+          if (level) card.level = level;
+          cards.push(card);
+          skillCardIds.push(id);
         }
         k++;
       }
@@ -77,6 +82,12 @@ export default class IdolConfig {
 
     // P-items, P-drinks, and skill cards
     this.pItemIds = [...new Set(pItemIds.filter((id) => id))];
+    // Memory abilities (メモリーアビリティ): each an effect string in the
+    // same language as a P-item's, held for the whole stage from its start,
+    // as the ログ shows them granted at turn 1.
+    this.memoryAbilityEffects = (memoryAbilities || [])
+      .filter((effects) => effects)
+      .map((effects) => deserializeEffectSequence(effects));
     // P-drinks (produce exams only). Up to 3, as in the game's drink slots;
     // the same drink may be held more than once, so no dedupe. Each may have
     // a turn set for it (pDrinkTurns, 1-based); one with none (null) is the
@@ -160,24 +171,32 @@ export default class IdolConfig {
   }
 
   // If the loadout contains dupes of a unique skill card,
-  // keep only the most upgraded copy
+  // keep only the most upgraded copy. A ++ card comes before every other
+  // card, as it did when ++ cards had ids above all others.
   getDedupedCards(cards) {
     const sortedCards = cards.sort(
       (a, b) =>
+        (b.level == 2) - (a.level == 2) ||
         b.id +
-        (b.customizations ? this.countCustomizations(b.customizations) : 0) -
-        a.id -
-        (a.customizations ? this.countCustomizations(a.customizations) : 0),
+          (b.customizations ? this.countCustomizations(b.customizations) : 0) -
+          a.id -
+          (a.customizations ? this.countCustomizations(a.customizations) : 0),
     );
 
     let dedupedCards = [];
     let dupeIndices = [];
 
     for (let i = 0; i < sortedCards.length; i++) {
-      const skillCard = SkillCards.getById(sortedCards[i].id);
+      const skillCard = skillCardOf(sortedCards[i]);
       if (isUniqueCard(skillCard)) {
         const baseId = getBaseId(skillCard);
-        if (dedupedCards.some((d) => [baseId, baseId + 1].includes(d.id))) {
+        // A kept ++ copy doesn't make a base/+ copy a dupe, as when its id
+        // was its own.
+        if (
+          dedupedCards.some(
+            (d) => d.level != 2 && [baseId, baseId + 1].includes(d.id),
+          )
+        ) {
           dupeIndices.push(sortedCards[i].index);
           continue;
         }

@@ -1,8 +1,12 @@
 import { randomInt } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { MAX_LOADOUTS_PER_USER, isObjectId } from "./apiValidation";
-import { simulateRunStats } from "./runStats";
-import { STAGE_RUNS_LIMIT, isListableStageId } from "./stageListing";
+import { runPIdolId, simulateRunStats } from "./runStats";
+import {
+  STAGE_RUNS_LIMIT,
+  isListableStageId,
+  seasonStageIds,
+} from "./stageListing";
 
 // A shared run is a public copy of one saved run (a loadout with its
 // simulated stats), reachable by a short id at /s/<id>. It's a copy, so
@@ -14,6 +18,11 @@ import { STAGE_RUNS_LIMIT, isListableStageId } from "./stageListing";
 // Listing simulates the run here and keeps those stats as serverStats; the
 // stage page ranks and shows only those, so a forged stats field can't move
 // a run up.
+//
+// The game ranks each Idol Road stage per P-idol (one board per stage for
+// each P-idol card used as Main), and the stage itself differs per idol, so
+// a listed run keeps pIdolId, the P-idol the server read from its loadout,
+// and a stage's listing can be narrowed to one P-idol.
 
 export const SHARED_RUNS = "sharedRuns";
 const ALPHABET =
@@ -218,7 +227,14 @@ export async function setListed(
   }
   const { matchedCount } = await shared.updateOne(
     { _id: id, userId },
-    { $set: { listed: true, serverStats, sharedBy: sharerName(sharedBy) } },
+    {
+      $set: {
+        listed: true,
+        serverStats,
+        sharedBy: sharerName(sharedBy),
+        pIdolId: runPIdolId(doc),
+      },
+    },
   );
   return matchedCount > 0 ? { ok: true } : { error: "Not found", status: 404 };
 }
@@ -256,6 +272,14 @@ export async function refreshStageRuns(
     .sort({ "serverStats.median": -1, createdAt: -1 })
     .limit(STAGE_RUNS_MAX)
     .toArray();
+  // Runs listed before pIdolId was kept get it here, without simulating.
+  for (const doc of docs) {
+    if (doc.pIdolId !== undefined) continue;
+    await shared.updateOne(
+      { _id: doc._id, listed: true },
+      { $set: { pIdolId: runPIdolId(doc) } },
+    );
+  }
   const stale = docs
     .filter(
       (doc) =>
@@ -286,20 +310,29 @@ function withoutVersion(serverStats) {
 /**
  * The runs listed on a stage's page, highest server-simulated median first, as
  * anyone may see them: never their owners. Their stats are serverStats, not
- * what the owner's browser sent.
- * Index: { stageId: 1, listed: 1, "serverStats.median": -1 }.
+ * what the owner's browser sent. With pIdolId, only that P-idol's runs, as
+ * the game ranks an Idol Road stage.
+ * Index: { stageId: 1, listed: 1, "serverStats.median": -1 }, and with pIdolId
+ * { stageId: 1, listed: 1, pIdolId: 1, "serverStats.median": -1 }.
  */
-export async function listStageRuns(db, stageId, limit = STAGE_RUNS_LIMIT) {
+export async function listStageRuns(
+  db,
+  stageId,
+  limit = STAGE_RUNS_LIMIT,
+  pIdolId = null,
+) {
   if (!isListableStageId(stageId)) return [];
+  const filter = { stageId, listed: true };
+  if (pIdolId != null) {
+    if (!(Number.isSafeInteger(pIdolId) && pIdolId > 0)) return [];
+    filter.pIdolId = pIdolId;
+  }
   const count = Math.min(Math.max(1, Math.floor(limit) || 1), STAGE_RUNS_MAX);
   const projection = { _id: 1, createdAt: 1, serverStats: 1 };
   for (const field of PUBLIC_FIELDS) projection[field] = 1;
   const docs = await db
     .collection(SHARED_RUNS)
-    .find(
-      { stageId, listed: true },
-      { projection },
-    )
+    .find(filter, { projection })
     .sort({ "serverStats.median": -1, createdAt: -1 })
     .limit(count)
     .toArray();
@@ -309,6 +342,116 @@ export async function listStageRuns(db, stageId, limit = STAGE_RUNS_LIMIT) {
     stats: withoutVersion(doc.serverStats),
     createdAt: doc.createdAt,
   }));
+}
+
+// A contest season's board: each of its stages' listed runs, best first, with
+// one row per account (its best run on that stage), so one account can't
+// fill a board by listing many. Ranked by serverStats alone, as the stage
+// page is.
+
+/**
+ * A stage's best listed run from each account, highest server-simulated
+ * median first, as anyone may see them: never their owners.
+ * Uses the { stageId: 1, listed: 1, "serverStats.median": -1 } index.
+ */
+export async function listBestRunPerAccount(db, stageId, limit = STAGE_RUNS_LIMIT) {
+  if (!isListableStageId(stageId)) return [];
+  const count = Math.min(Math.max(1, Math.floor(limit) || 1), STAGE_RUNS_MAX);
+  const best = { "serverStats.median": -1, createdAt: -1 };
+  const project = { _id: 1, createdAt: 1, serverStats: 1 };
+  for (const field of PUBLIC_FIELDS) project[field] = 1;
+  const docs = await db
+    .collection(SHARED_RUNS)
+    .aggregate([
+      { $match: { stageId, listed: true } },
+      { $sort: best },
+      { $group: { _id: "$userId", run: { $first: "$$ROOT" } } },
+      { $replaceRoot: { newRoot: "$run" } },
+      { $sort: best },
+      { $limit: count },
+      { $project: project },
+    ])
+    .toArray();
+  return docs.map((doc) => ({
+    id: doc._id,
+    ...publicFields(doc),
+    stats: withoutVersion(doc.serverStats),
+    createdAt: doc.createdAt,
+  }));
+}
+
+/**
+ * The newest listed run from each account that uses this P-idol, on any
+ * stage, newest first, as anyone may see them: never their owners. Scores
+ * on different stages don't compare, so each account's newest run stands for
+ * it. Uses the { listed: 1, pIdolId: 1, createdAt: -1 } index.
+ */
+export async function listPIdolRuns(db, pIdolId, limit = STAGE_RUNS_MAX) {
+  if (!(Number.isSafeInteger(pIdolId) && pIdolId > 0)) return [];
+  const count = Math.min(Math.max(1, Math.floor(limit) || 1), STAGE_RUNS_MAX);
+  const newest = { createdAt: -1 };
+  const project = { _id: 1, createdAt: 1, serverStats: 1 };
+  for (const field of PUBLIC_FIELDS) project[field] = 1;
+  const docs = await db
+    .collection(SHARED_RUNS)
+    .aggregate([
+      { $match: { listed: true, pIdolId } },
+      { $sort: newest },
+      { $group: { _id: "$userId", run: { $first: "$$ROOT" } } },
+      { $replaceRoot: { newRoot: "$run" } },
+      { $sort: newest },
+      { $limit: count },
+      { $project: project },
+    ])
+    .toArray();
+  return docs.map((doc) => ({
+    id: doc._id,
+    ...publicFields(doc),
+    stats: withoutVersion(doc.serverStats),
+    createdAt: doc.createdAt,
+  }));
+}
+
+export const RECENT_RUNS_MAX = 1000;
+
+/**
+ * The newest listed runs, newest first, up to limit: what each uses and
+ * where, for tallies across the site. Each run's account is a number that
+ * only tells this call's runs apart (the same number, the same account);
+ * the owner never leaves here. Uses the { listed: 1, createdAt: -1 } index.
+ */
+export async function listRecentRuns(db, limit = RECENT_RUNS_MAX) {
+  const count = Math.min(Math.max(1, Math.floor(limit) || 1), RECENT_RUNS_MAX);
+  const projection = { _id: 1, userId: 1, pIdolId: 1, createdAt: 1 };
+  for (const field of PUBLIC_FIELDS) projection[field] = 1;
+  const docs = await db
+    .collection(SHARED_RUNS)
+    .find({ listed: true }, { projection })
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(count)
+    .toArray();
+  const accounts = new Map();
+  return docs.map((doc) => {
+    const key = String(doc.userId);
+    if (!accounts.has(key)) accounts.set(key, accounts.size + 1);
+    return {
+      id: doc._id,
+      account: accounts.get(key),
+      pIdolId: doc.pIdolId ?? null,
+      ...publicFields(doc),
+      createdAt: doc.createdAt,
+    };
+  });
+}
+
+/** A season's board: [{ stageId, runs }] for each of its stages, in order. */
+export async function listSeasonBoard(db, season, limit = STAGE_RUNS_LIMIT) {
+  return Promise.all(
+    seasonStageIds(season).map(async (stageId) => ({
+      stageId,
+      runs: await listBestRunPerAccount(db, stageId, limit),
+    })),
+  );
 }
 
 // The /shared page: every listed run, one stage at a time or all of them.

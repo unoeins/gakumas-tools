@@ -11,6 +11,10 @@ import {
   isShareId,
   listSharedRuns,
   listStageRuns,
+  listBestRunPerAccount,
+  listPIdolRuns,
+  listRecentRuns,
+  listSeasonBoard,
   listedRunStages,
   newShareId,
   ownsSharedRun,
@@ -217,6 +221,21 @@ function valueAt(doc, path) {
   return path.split(".").reduce((value, key) => value?.[key], doc);
 }
 
+function sortBy(docs, spec) {
+  const keys = Object.entries(spec);
+  return [...docs].sort((a, b) => {
+    for (const [key, dir] of keys) {
+      const av = valueAt(a, key);
+      const bv = valueAt(b, key);
+      if (+av === +bv || av === bv) continue;
+      if (av == null) return -dir;
+      if (bv == null) return dir;
+      return av < bv ? -dir : dir;
+    }
+    return 0;
+  });
+}
+
 function listingDb() {
   const collections = {};
   const collection = (name) =>
@@ -251,6 +270,32 @@ function listingDb() {
         };
         return cursor;
       },
+      // The stages the season board's pipeline uses, as MongoDB runs them.
+      aggregate(pipeline) {
+        let found = [...this.docs];
+        for (const stage of pipeline) {
+          const [[op, arg]] = Object.entries(stage);
+          if (op == "$match") found = found.filter((doc) => matches(doc, arg));
+          else if (op == "$sort") found = sortBy(found, arg);
+          else if (op == "$group") {
+            const field = arg._id.slice(1);
+            // Each group keeps its first document whole ($first of $$ROOT).
+            assert.deepEqual(arg.run, { $first: "$$ROOT" });
+            const groups = new Map();
+            for (const doc of found) {
+              if (!groups.has(doc[field])) groups.set(doc[field], { _id: doc[field], run: doc });
+            }
+            found = [...groups.values()];
+          } else if (op == "$replaceRoot") found = found.map((group) => group.run);
+          else if (op == "$limit") found = found.slice(0, arg);
+          else if (op == "$project") {
+            found = found.map((doc) =>
+              Object.fromEntries(Object.entries(doc).filter(([key]) => arg[key] === 1)),
+            );
+          } else throw new Error(`unexpected stage ${op}`);
+        }
+        return { toArray: async () => found };
+      },
       async countDocuments(filter) {
         return this.docs.filter((doc) => matches(doc, filter)).length;
       },
@@ -276,7 +321,11 @@ function listingDb() {
 }
 
 // Shares n saved runs of one stage, each with its own mean score.
-async function shareRuns(db, means, { stageId = 52, userId = "owner" } = {}) {
+async function shareRuns(
+  db,
+  means,
+  { stageId = 52, userId = "owner", loadout = {} } = {},
+) {
   const ids = [];
   for (const mean of means) {
     const _id = new ObjectId();
@@ -287,6 +336,7 @@ async function shareRuns(db, means, { stageId = 52, userId = "owner" } = {}) {
       userId,
       name: `run ${mean}`,
       stats: mean == null ? null : { mean, median: mean, min: 0, max: mean },
+      ...loadout,
     });
     ids.push((await shareLoadout(db, userId, _id.toString())).id);
   }
@@ -369,6 +419,62 @@ test("a stage's listing is its own listed runs, best server mean first, without 
   assert.deepEqual(
     (await listStageRuns(db, 53)).map((r) => r.id),
     [other],
+  );
+});
+
+// savedRun is 初声 花海咲季's (P-idol 41, by its P-item); this one is
+// another P-idol's, by its P-idol card (184).
+const otherPIdol = { pItemIds: [0, 0, 0, 0], skillCardIdGroups: [[184, 13, 38, 125]] };
+
+test("a stage's listing can be narrowed to one P-idol, as the game ranks Idol Road", async () => {
+  const db = listingDb();
+  const sakis = await shareRuns(db, [1500, 2400]);
+  const [other] = await shareRuns(db, [9999], { loadout: otherPIdol });
+  for (const id of [...sakis, other]) await list(db, "owner", id);
+
+  assert.deepEqual(
+    (await listStageRuns(db, 52)).map((r) => r.name),
+    ["run 9999", "run 2400", "run 1500"],
+  );
+  assert.deepEqual(
+    (await listStageRuns(db, 52, STAGE_RUNS_LIMIT, 41)).map((r) => r.name),
+    ["run 2400", "run 1500"],
+  );
+  assert.deepEqual(
+    (await listStageRuns(db, 52, STAGE_RUNS_LIMIT, 2)).map((r) => r.id),
+    [other],
+  );
+  assert.deepEqual(await listStageRuns(db, 52, STAGE_RUNS_LIMIT, 3), []);
+  for (const bad of [0, -1, 1.5, "41"]) {
+    assert.deepEqual(await listStageRuns(db, 52, STAGE_RUNS_LIMIT, bad), []);
+  }
+  for (const run of await listStageRuns(db, 52)) {
+    assert.equal("pIdolId" in run, false);
+  }
+});
+
+test("a run's P-idol is read from its loadout, not from what the browser sent", async () => {
+  const db = listingDb();
+  const [id] = await shareRuns(db, [2000], {
+    loadout: { derived: { pIdolId: 2, idolId: 2 } },
+  });
+  await list(db, "owner", id);
+  assert.equal(db.collection("sharedRuns").docs[0].pIdolId, 41);
+  assert.deepEqual(await listStageRuns(db, 52, STAGE_RUNS_LIMIT, 2), []);
+});
+
+test("runs listed before the P-idol was kept get it on the next refresh", async () => {
+  const db = listingDb();
+  const [id] = await shareRuns(db, [2000]);
+  await setListed(db, "owner", id, true, fakeSimulate, "v1");
+  delete db.collection("sharedRuns").docs[0].pIdolId;
+  assert.deepEqual(await listStageRuns(db, 52, STAGE_RUNS_LIMIT, 41), []);
+
+  const simulate = async () => assert.fail("no simulation needed");
+  assert.equal(await refreshStageRuns(db, 52, "v1", { simulate }), 0);
+  assert.deepEqual(
+    (await listStageRuns(db, 52, STAGE_RUNS_LIMIT, 41)).map((r) => r.id),
+    [id],
   );
 });
 
@@ -715,4 +821,109 @@ test("a stage's listed runs are ranked by the server's median", async () => {
     { "serverStats.median": -1, createdAt: -1 },
     { "serverStats.median": -1, createdAt: -1 },
   ]);
+});
+
+// The season board.
+test("a season board keeps each account's best run on a stage, best first", async () => {
+  const db = listingDb();
+  const mine = await shareRuns(db, [3000, 5000, 4000], { stageId: 193 });
+  const theirs = await shareRuns(db, [4500], { stageId: 193, userId: "other" });
+  for (const id of mine) await list(db, "owner", id);
+  await list(db, "other", theirs[0]);
+  const runs = await listBestRunPerAccount(db, 193);
+  assert.deepEqual(
+    runs.map((run) => [run.name, run.stats.median]),
+    [
+      ["run 5000", 5000],
+      ["run 4500", 4500],
+    ],
+  );
+  assert.equal("userId" in runs[0], false);
+  assert.equal("listed" in runs[0], false);
+});
+
+test("a season board leaves out unlisted runs and custom stages", async () => {
+  const db = listingDb();
+  const [id] = await shareRuns(db, [3000], { stageId: 193 });
+  assert.deepEqual(await listBestRunPerAccount(db, 193), []);
+  await list(db, "owner", id);
+  assert.equal((await listBestRunPerAccount(db, 193)).length, 1);
+  assert.deepEqual(await listBestRunPerAccount(db, "custom"), []);
+});
+
+test("a season board has each of the season's stages, in order", async () => {
+  const db = listingDb();
+  const [a] = await shareRuns(db, [3000], { stageId: 194 });
+  await list(db, "owner", a);
+  const board = await listSeasonBoard(db, 56);
+  assert.deepEqual(board.map((stage) => [stage.stageId, stage.runs.length]), [
+    [193, 0],
+    [194, 1],
+    [195, 0],
+  ]);
+  assert.deepEqual(await listSeasonBoard(db, 99999), []);
+});
+
+// A P-idol page's most used list.
+test("a P-idol's runs keep each account's newest listed run, on any stage", async () => {
+  const db = listingDb();
+  const mine = await shareRuns(db, [3000, 5000], { stageId: 193 });
+  const mineLater = await shareRuns(db, [1000], { stageId: 194 });
+  const theirs = await shareRuns(db, [4500], { stageId: 193, userId: "other" });
+  const unlisted = await shareRuns(db, [9000], { stageId: 193, userId: "third" });
+  for (const id of [...mine, ...mineLater]) await list(db, "owner", id);
+  await list(db, "other", theirs[0]);
+  const docs = db.collection("sharedRuns").docs;
+  const at = (id, day, pIdolId = 7) =>
+    Object.assign(docs.find((doc) => doc._id == id), {
+      createdAt: new Date(`2026-12-0${day}`),
+      pIdolId,
+    });
+  at(mine[0], 1);
+  at(mine[1], 2);
+  at(mineLater[0], 3);
+  at(theirs[0], 2);
+  at(unlisted[0], 4);
+
+  const runs = await listPIdolRuns(db, 7);
+  assert.deepEqual(
+    runs.map((run) => run.name),
+    ["run 1000", "run 4500"],
+  );
+  assert.equal("userId" in runs[0], false);
+  assert.deepEqual(await listPIdolRuns(db, 8), []);
+  assert.deepEqual(await listPIdolRuns(db, "7"), []);
+  assert.deepEqual(await listPIdolRuns(db, 0), []);
+  assert.equal((await listPIdolRuns(db, 7, 1)).length, 1);
+});
+
+test("the newest listed runs tell accounts apart without naming them", async () => {
+  const db = listingDb();
+  const mine = await shareRuns(db, [3000, 5000], { stageId: 193 });
+  const theirs = await shareRuns(db, [4500], { stageId: 194, userId: "other" });
+  const unlisted = await shareRuns(db, [9000], { stageId: 193, userId: "third" });
+  for (const id of mine) await list(db, "owner", id);
+  await list(db, "other", theirs[0]);
+  const docs = db.collection("sharedRuns").docs;
+  const at = (id, day, pIdolId) =>
+    Object.assign(docs.find((doc) => doc._id == id), {
+      createdAt: new Date(`2026-12-0${day}`),
+      pIdolId,
+    });
+  at(mine[0], 1, 7);
+  at(theirs[0], 2, 8);
+  at(mine[1], 3);
+  at(unlisted[0], 4, 7);
+
+  const runs = await listRecentRuns(db);
+  assert.deepEqual(
+    runs.map(({ name, account, pIdolId, stageId }) => [name, account, pIdolId, stageId]),
+    [
+      ["run 5000", 1, null, 193],
+      ["run 4500", 2, 8, 194],
+      ["run 3000", 1, 7, 193],
+    ],
+  );
+  assert.equal(runs.some((run) => "userId" in run), false);
+  assert.equal((await listRecentRuns(db, 2)).length, 2);
 });

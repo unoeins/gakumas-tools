@@ -1,0 +1,129 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  FEATURE_EVENTS,
+  featureUseWrite,
+  isoWeek,
+} from "../../../../gakumas-tools/utils/featureUse.js";
+
+test("ISO weeks, at the year's edges too", () => {
+  assert.equal(isoWeek(new Date("2026-11-28T05:00:00Z")), "2026-W48");
+  assert.equal(isoWeek(new Date("2026-01-01T00:00:00Z")), "2026-W01");
+  assert.equal(isoWeek(new Date("2027-01-01T00:00:00Z")), "2026-W53");
+  assert.equal(isoWeek(new Date("2024-12-30T00:00:00Z")), "2025-W01");
+});
+
+test("an event counts once in its week's document", () => {
+  const write = featureUseWrite(
+    "rehearsalShared",
+    new Date("2026-11-28T05:00:00Z"),
+  );
+  assert.deepEqual(write, {
+    filter: { _id: "2026-W48:rehearsalShared" },
+    update: {
+      $inc: { n: 1 },
+      $setOnInsert: { week: "2026-W48", event: "rehearsalShared" },
+    },
+  });
+});
+
+test("only the known steps are counted", () => {
+  assert.equal(featureUseWrite("anything", new Date()), null);
+  assert.equal(featureUseWrite(undefined, new Date()), null);
+  assert.equal(FEATURE_EVENTS.length, new Set(FEATURE_EVENTS).size);
+});
+
+test("the tier list steps are counted too", () => {
+  for (const event of [
+    "tierListEdited",
+    "tierCommunityOpened",
+    "tierShareOpened",
+    "tierPublishSignIn",
+    "tierPublished",
+  ]) {
+    assert.ok(featureUseWrite(event, new Date()), event);
+  }
+});
+
+test("a monthly event counts in its month's document", () => {
+  assert.deepEqual(
+    featureUseWrite("simulatorUser", new Date("2026-11-30T23:59:00Z")),
+    {
+      filter: { _id: "2026-11:simulatorUser" },
+      update: {
+        $inc: { n: 1 },
+        $setOnInsert: { month: "2026-11", event: "simulatorUser" },
+      },
+    },
+  );
+  assert.equal(
+    featureUseWrite("simulatorUser", new Date("2026-12-01T00:00:00Z")).filter
+      ._id,
+    "2026-12:simulatorUser",
+  );
+});
+
+test("a returning browser counts in its month's document", () => {
+  assert.deepEqual(
+    featureUseWrite("simulatorUserReturning", new Date("2026-12-05T00:00:00Z")),
+    {
+      filter: { _id: "2026-12:simulatorUserReturning" },
+      update: {
+        $inc: { n: 1 },
+        $setOnInsert: { month: "2026-12", event: "simulatorUserReturning" },
+      },
+    },
+  );
+});
+
+test("the simulator opened from a dex page, and run after, are counted", () => {
+  for (const event of ["dexSimulatorOpened", "dexSimulatorRun"]) {
+    assert.ok(FEATURE_EVENTS.includes(event));
+    assert.equal(
+      featureUseWrite(event, new Date("2026-12-07T00:00:00Z")).filter._id,
+      `2026-W50:${event}`,
+    );
+  }
+});
+
+test("the steps of listing a run on its stage's page are counted", () => {
+  for (const event of ["stageListStarted", "stageListSignIn", "stageListed"]) {
+    assert.ok(FEATURE_EVENTS.includes(event));
+    assert.equal(
+      featureUseWrite(event, new Date("2026-12-07T00:00:00Z")).filter._id,
+      `2026-W50:${event}`,
+    );
+  }
+});
+
+test("the simulator's sharing steps are counted weekly", () => {
+  for (const event of [
+    "simulatorUrlCopied",
+    "simulatorShareOpened",
+    "shareLinkCopied",
+    "shareImageSaved",
+    "shareToX",
+    "shareResultSignIn",
+    "shareResultMade",
+  ]) {
+    assert.ok(FEATURE_EVENTS.includes(event));
+    assert.equal(
+      featureUseWrite(event, new Date("2026-12-07T00:00:00Z")).filter._id,
+      `2026-W50:${event}`,
+    );
+  }
+});
+
+test("the player pages' use is counted weekly", () => {
+  for (const event of [
+    "pIdolPageOpened",
+    "hifTop100Opened",
+    "homeNewestClicked",
+  ]) {
+    assert.ok(FEATURE_EVENTS.includes(event));
+    assert.equal(
+      featureUseWrite(event, new Date("2026-12-07T00:00:00Z")).filter._id,
+      `2026-W50:${event}`,
+    );
+  }
+});

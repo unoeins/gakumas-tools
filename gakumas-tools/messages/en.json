@@ -62,6 +62,14 @@
       "title": "Shared Runs",
       "description": "Browse simulator runs other players listed on their stages"
     },
+    "hifTop100": {
+      "title": "H.I.F Top 100",
+      "description": "What each idol's P ranking top 100 ran in the H.I.F 本戦"
+    },
+    "events": {
+      "title": "Events",
+      "description": "Our own stages, the same draws for everyone, on a weekly board"
+    },
     "contestPlayer": {
       "title": "Contest Player",
       "description": "Create contest loadouts, actually play contests"
@@ -87,7 +95,9 @@
   "Welcome": {
     "title": "Gakumas Tools",
     "introduction": "Tools for playing Gakuen Idolmaster. Calculate required final exam scores for produce ranks, view p-item and skill card information, import and search memories, simulate contest loadouts and more!",
-    "disclaimer": "This is an unofficial, fan-made site. Not affiliated with or endorsed by the creators of Gakuen Idolmaster."
+    "disclaimer": "This is an unofficial, fan-made site. Not affiliated with or endorsed by the creators of Gakuen Idolmaster.",
+    "newest": "Newest P-idols",
+    "season": "Contest season {season}"
   },
   "Calculator": {
     "scenarios": {
@@ -209,6 +219,10 @@
       "tierlist": {
         "title": "Tier Lists",
         "description": "Rank skill cards, p-items, p-drinks, or p-idols by tier"
+      },
+      "hifTop100": {
+        "title": "H.I.F Top 100",
+        "description": "What each idol's P ranking top 100 ran in the H.I.F 本戦"
       }
     }
   },
@@ -351,6 +365,10 @@
     "readFromClipboard": "Import draft pick from image in clipboard",
     "noImageInClipboard": "No image in clipboard",
     "processing": "Processing screenshot...",
+    "readFromClipboard": "Paste from clipboard",
+    "pasteHint": "Or press Ctrl+V / ⌘V to paste a screenshot.",
+    "noImageInClipboard": "No image in clipboard",
+    "clipboardError": "Couldn't read the clipboard. Allow clipboard access, or paste with Ctrl+V / ⌘V.",
     "error": "Failed to import"
   },
   "MemorySummaryActionButtons": {
@@ -456,6 +474,7 @@
     "supportBonus": "Support bonus %",
     "multiplierNote": "※ Score multiplier is inaccurate for parameters above 2400.",
     "previewNote": "※ Stage preview is based only on the announced p-items and criteria. Turn types are not yet known.",
+    "sharedNote": "Someone shared this loadout. Tap {simulate} to see how it scores.",
     "idolRoadMissingData": "{missing, select, idolRow {The simulator doesn't have this stage's criteria and turns for this idol yet, so scores may differ from the game.} other {The simulator doesn't have this stage's support effects (応援効果) for {effect, select, goodConditionTurns {Good condition} concentration {Concentration} goodImpressionTurns {Good impression} motivation {Motivation} strength {Strength} fullPower {Full power} other {these}} P-idols yet, so scores will be lower than in game.}}",
     "enterPercents": "Since the score multiplier calculation is unknown, please enter the multipliers (%) directly.",
     "linkContestNote": "Link contest behavior may not be accurately simulated. Deduplication of p-items and skill cards across idols is not yet implemented. Please deduplicate and add default cards manually in the loadout editor.",
@@ -466,7 +485,9 @@
     "lastUpdated": "Last updated",
     "start": "Start",
     "restart": "Restart",
-    "simulationFailed": "The simulation stopped with an error. Try again, or change the loadout."
+    "simulationFailed": "The simulation stopped with an error. Try again, or change the loadout.",
+    "showSuggestions": "Show the simulator's pick",
+    "undo": "Undo"
   },
   "StrategyPicker": {
     "auto": "Auto",
@@ -482,6 +503,7 @@
     "exam": "Exam",
     "idolRoad": "Idol Road",
     "produceExam": "Produce exam",
+    "idolRoadNone": "No stages on this idol's road yet.",
     "custom": "Custom"
   },
   "StageSummary": {
@@ -562,11 +584,44 @@
     "openLoadouts": "Loadouts",
     "import": "Import",
     "copyFailed": "Couldn't copy the URL",
+    "explore": "Explore",
     "readLoadoutFromUrl": "Read URL",
     "invalidUrl": "Invalid URL.",
     "invalidLoadout": "Cannot load loadout from URL.",
     "clipboardError": "Cannot read from clipboard.",
     "confirmSetLoadout": "Are you sure you want to set loadout from clipboard URL?"
+  },
+  "LoadoutExplorerModal": {
+    "title": "Explore swaps",
+    "help": "Pick skill cards and P-items you could bring. The simulator tries each in every unlocked slot, then the best together, and ranks them against your loadout on the same draws.",
+    "loadout": "Your loadout",
+    "lockHint": "Tap a slot to lock or unlock it. Locked slots are never swapped; the P-idol's own card and P-item start locked.",
+    "candidates": "Candidates",
+    "candidateHint": "Tap a candidate card to set its customization or change it.",
+    "addCard": "Add skill card",
+    "addPItem": "Add P-item",
+    "remove": "Remove",
+    "locked": "Locked",
+    "start": "Try {count} swaps",
+    "cancel": "Cancel",
+    "phase": {
+      "singles": "Trying {count} single swaps…",
+      "combos": "Trying {count} combinations of the best…",
+      "final": "Checking the best {count} on fresh draws…"
+    },
+    "failed": "The search stopped with an error.",
+    "results": "Results",
+    "noSwaps": "None of the candidates fits an unlocked slot.",
+    "currentMean": "Your loadout: {score} on average over {runs} runs.",
+    "interval": "95%: {low} to {high}",
+    "better": "Better",
+    "notClear": "Not clearly better",
+    "apply": "Apply",
+    "caveat": "Ranked by the simulator's auto-play; your play may differ.",
+    "addFromMemories": "Add cards from my memories",
+    "removeAll": "Remove all",
+    "addPlanCards": "Add every SSR and SR card of the plan",
+    "planHint": "Every SSR and SR card and P-item of the plan, upgraded, with no customization, including ones you may not own."
   },
   "SimulatorLoadoutImporterModal": {
     "title": "Import loadout from screenshot",
@@ -574,6 +629,10 @@
     "readFromClipboard": "Read loadout from image in clipboard",
     "noImageInClipboard": "No image in clipboard",
     "processing": "Processing screenshot...",
+    "readFromClipboard": "Paste from clipboard",
+    "pasteHint": "Or press Ctrl+V / ⌘V to paste a screenshot.",
+    "noImageInClipboard": "No image in clipboard",
+    "clipboardError": "Couldn't read the clipboard. Allow clipboard access, or paste with Ctrl+V / ⌘V.",
     "error": "Failed to import",
     "matchingStages": "Matching stages",
     "pickStage": "Best match selected. Pick another if it's wrong.",
@@ -705,6 +764,8 @@
     "moreForStage": "More shared runs for this stage",
     "openedBy": "{count, plural, one {Opened by # player} other {Opened by # players}}",
     "openedByMore": "Opened by {count}+ players",
+    "usedBy": "{count, plural, one {Used by # player} other {Used by # players}}",
+    "usedByMore": "Used by {count}+ players",
     "sharedBy": "by {name}",
     "shownAs": "Shown as {name}"
   },
@@ -713,18 +774,50 @@
     "hint": "Simulator runs players listed on their stages, newest first. Pick a stage to see its runs on one score axis; open one to run it beside your own. Scores are the site's own simulation of each run.",
     "stage": "Stage",
     "allStages": "All stages",
+    "pIdol": "P-idol",
+    "allPIdols": "All P-idols",
     "stageOption": "{name} ({count})",
     "sort": {
       "new": "Newest",
       "top": "Top score"
     },
+    "view": {
+      "stages": "By stage",
+      "season": "By season"
+    },
+    "season": "Season",
+    "seasonOption": "Season {season}",
+    "seasonRunBy": "Stage {stage} · by {name}",
+    "seasonRun": "Stage {stage}",
+    "seasonHint": "Each contest stage of the season, ranked by the score the site simulated for each run, with the same seeds for all. Each account shows its best run on a stage. Sign in and list a run from its stage to join.",
+    "seasonEmpty": "No runs listed on this stage yet.",
     "scores": "Average {mean} · Median {median}",
     "empty": "No listed runs here yet. Simulate a loadout, then tap Share to put yours here.",
     "older": "Older runs",
     "newest": "Back to newest",
     "emptyAction": "Share yours",
     "metaStage": "{count, plural, one {# run} other {# runs}} players shared on {name}, each simulated by the site. Open one to run it beside your own.",
+    "metaSeason": "Season {season}'s contest stages, with the best run each player shared on each ({count, plural, one {# run} other {# runs}}), simulated by the site.",
     "metaMore": "+{count} more"
+  },
+  "HifTop100": {
+    "title": "H.I.F Top 100",
+    "hint": "For each idol's P ranking top 100: how many used each P-item, memory skill card and customization in the H.I.F 本戦 run their 詳細履歴 shows. Counts only.",
+    "sample": "Sample data: these counts are made up and show how the page will look.",
+    "ranking": "From",
+    "hif": "H.I.F",
+    "readAt": "Read on",
+    "notRead": "Not read yet",
+    "idol": "Idol",
+    "pItems": "P-items",
+    "memory": "Memory skill cards",
+    "customizations": "Customizations",
+    "count": "{count} / {players}",
+    "noData": "No data for this idol yet.",
+    "unknown": "Not in the site's data yet",
+    "ambiguous": "More than one item has this name",
+    "either": "+ or not",
+    "partial": "Read from {players} of the top 100: the rest couldn't be read, so each count is out of {players}."
   },
   "StageSharedRuns": {
     "title": "Shared runs for this stage",
@@ -737,6 +830,7 @@
     "belowTop": "Below the top {count} listed",
     "howToList": "To list yours, tap Share after simulating.",
     "seeAll": "See them all",
+    "seeSeason": "Season {season}'s board",
     "listYours": "List it here",
     "namePlaceholder": "Name (optional)",
     "list": "List",
@@ -744,7 +838,9 @@
     "cancel": "Cancel",
     "listFailed": "Couldn't list it. Try again.",
     "signInToList": "Listing a run requires sign-in. Continue to Discord?",
-    "listedNote": "Listed. It's saved in Compare, where you can take it off this page."
+    "listedNote": "Listed. It's saved in Compare, where you can take it off this page.",
+    "titlePIdol": "Shared runs for this stage with {pIdol}",
+    "pickPIdol": "Idol Road is ranked per P-idol. Pick a P-idol to see its runs."
   },
   "SimulatorStats": {
     "total": "Total",
@@ -752,7 +848,9 @@
     "card": "Card / Item",
     "uses": "Uses",
     "usePct": "Use %",
-    "score": "Score"
+    "score": "Score",
+    "whenUsed": "When used",
+    "whenUsedNote": "Runs that used it vs runs without it: how much higher their average score is. Runs that use a card can differ in other ways too, so read it as a lead, not a cause."
   },
   "SimulatorResultGraphs": {
     "score": "Score"
@@ -880,7 +978,14 @@
     "selectCardsToGrow": "Select {num} {num, plural, =1 {card} other {cards}} to grow",
     "selectRandomCards": "Select {num} {num, plural, =1 {card} other {cards}}",
     "selectPositionToInsertCard": "Select position to insert card",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "simulatorPick": "Simulator's pick: {name}, expected {score}",
+    "setHand": "Match the game's hand",
+    "setHandPrompt": "Pick the cards in your hand in the game (up to {num})",
+    "setValues": "Match the game's values",
+    "setValuesPrompt": "Enter the score, stamina and buffs the game shows",
+    "deck": "Deck",
+    "discardPile": "Discard pile"
   },
   "BoxPlot": {
     "max": "Max",
@@ -908,10 +1013,12 @@
     "selectFiles": "Select files",
     "addRow": "Add row",
     "clear": "Clear",
-    "confirmClear": "Clear all rows?"
+    "confirmClear": "Clear all rows?",
+    "compareWithSimulator": "Compare with the simulator"
   },
   "RehearsalComparison": {
     "addResults": "Add rehearsal results",
+    "intro": "See how the simulator's scores compare with your rehearsals in the game: add screenshots or a screen recording of the rehearsal result screen.",
     "pickCell": "Tap this idol's score",
     "flaggedExcluded": "{count} result(s) couldn't be verified and were left out",
     "simulator": "Simulator",
@@ -1020,7 +1127,21 @@
     "metaDescription": "{name} in the {category} reference",
     "back": "All {category}",
     "open": "Open page",
-    "customizations": "Customizations"
+    "customizations": "Customizations",
+    "usedWith": "Used with"
+  },
+  "PIdolPage": {
+    "category": "P-idols",
+    "back": "P-idol collection",
+    "simulate": "Open in the simulator with its own skill card and P-item",
+    "skillCards": "Own skill card",
+    "pItems": "Own P-item",
+    "idolRoad": "Idol Road stages",
+    "top100": "H.I.F Top 100",
+    "top100Link": "What {idol}'s top 100 players use",
+    "others": "{idol}'s other P-idols",
+    "metaDescription": "{name}: {rarity} {plan} P-idol. {effect}. Its own skill card and P-item, its Idol Road stages, and the idol's other P-idols.",
+    "mostUsed": "Most used with this P-idol"
   },
   "StagePage": {
     "turnsTotal": "{n} turns",
@@ -1035,10 +1156,126 @@
     "firstTurn": "First turn",
     "openSimulator": "Open in simulator",
     "sharedRuns": "Shared runs for this stage",
+    "seasonBoard": "All of season {season}",
     "metaDescription": "{name} ({type}): criteria Vo {vocal}% Da {dance}% Vi {visual}%, {turns} turns. Open it in the simulator or compare players' shared runs.",
     "topRuns": "Top shared runs",
+    "topRunsPerPIdol": "Top shared runs per P-idol",
+    "perPIdolNote": "Idol Road is ranked per P-idol, so each P-idol has its own board.",
+    "seeBoard": "See this P-idol's board",
     "noRuns": "No one has shared a run for this stage yet. Open it in the simulator and share yours.",
-    "rehearsalGap": "{count} rehearsals shared by {sources} players in the last {days} days. Median gap between the simulator's mean and the game's: {gap}."
+    "rehearsalGap": "{count} rehearsals shared by {sources} players in the last {days} days. Median gap between the simulator's mean and the game's: {gap}.",
+    "stageTexts": "Support and trouble effects",
+    "stageTextsNote": "Each recommended effect's lines, as the game words them.",
+    "recommendedEffect": "Recommended effect: {effect, select, goodConditionTurns {Good condition} concentration {Concentration} goodImpressionTurns {Good impression} motivation {Motivation} strength {Strength} fullPower {Full power} other {{effect}}}",
+    "turnN": "Turn {n}",
+    "support": "Support",
+    "trouble": "Trouble",
+    "pItem": "P-item",
+    "mostUsed": "Most used in shared runs"
+  },
+  "IdolRoadStageLines": {
+    "title": "This P-idol's support and trouble effects ({effect, select, goodConditionTurns {Good condition} concentration {Concentration} goodImpressionTurns {Good impression} motivation {Motivation} strength {Strength} fullPower {Full power} other {{effect}}})",
+    "turnN": "Turn {n}",
+    "support": "Support",
+    "trouble": "Trouble",
+    "pItem": "P-item",
+    "stagePage": "All of this stage's effects"
+  },
+  "Events": {
+    "title": "Events",
+    "hint": "Stages we make, with rules the game doesn't have. Everyone plays the same draws; the best play wins.",
+    "eventName": "Event {id}",
+    "status": {
+      "upcoming": "Opens {opens}, until {closes}",
+      "open": "Open until {closes}",
+      "closed": "Closed {closes}"
+    },
+    "open": "Play",
+    "seeBoard": "See the board",
+    "allEvents": "All events",
+    "rulesTitle": "Rules",
+    "rules": {
+      "1": "Every skill card used in Full power adds 30 score.",
+      "2": "Every mental skill card used adds 20 score."
+    },
+    "ruleStage": "Contest scoring of season {season}, {turns} turns.",
+    "ruleCriteria": "Criteria: Vo {vocal}% Da {dance}% Vi {visual}%.",
+    "ruleSameDraws": "Same draws for everyone: every play uses the event's one seed, so it comes down to your choices.",
+    "ruleFixedLoadout": "Everyone plays the loadout below.",
+    "ruleReplay": "You enter your choices, not a score: the site replays them on the seed and ranks the score it gets.",
+    "ruleBest": "Your best entry counts. Enter as often as you like, up to {max} a day.",
+    "ruleSignIn": "Sign in with Discord to enter. The board shows your Discord name.",
+    "loadoutTitle": "Loadout",
+    "params": "Vo {vocal} / Da {dance} / Vi {visual}, stamina {stamina}",
+    "play": "Play",
+    "playAgain": "Play again from the start",
+    "practice": {
+      "upcoming": "Entries open when the event opens. You can practice now, on other draws than the event's.",
+      "closed": "This event has closed. You can still play it."
+    },
+    "yourScore": "Your score: {score}",
+    "enter": "Enter this play",
+    "signInToEnter": "Sign in to enter",
+    "enteredBest": "Entered: {score}, your best so far.",
+    "enteredNotBest": "Entered: {score}. Your best stays {best}.",
+    "tooMany": "That's today's entries for this account. Try again tomorrow (UTC).",
+    "tooManySteps": "You've played as many steps as a day allows. Try again tomorrow (UTC), or sign in for more.",
+    "refused": "The site couldn't enter this play ({reason}).",
+    "playFailed": "This play couldn't be run.",
+    "boardTitle": "Board",
+    "boardEmpty": "No entries yet.",
+    "yourBest": "Your best: {score} (#{rank}), {tries, plural, one {# play entered} other {# plays entered}}",
+    "rank": "#",
+    "player": "Player",
+    "score": "Score",
+    "noName": "(no name)",
+    "ruleOwnLoadout": "Bring your own loadout: you play the one in the simulator, in any plan. Each param up to {param}, stamina up to {stamina}; support bonus {bonus}% for everyone.",
+    "ruleBoardLoadout": "The board shows the loadout each best was played with.",
+    "ruleRescore": "If the site's scoring is fixed during the event, every best is replayed again on the fix, and the board says whose score moved.",
+    "rescoredFrom": "was {score} before a site update",
+    "rescoreError": "no longer replays after a site update: enter again",
+    "yourLoadoutTitle": "Your loadout",
+    "yourLoadoutHint": "The loadout in the simulator. Change it there and come back.",
+    "loadoutProblem": "This loadout can't enter: {reason}",
+    "editInSimulator": "Edit in the simulator",
+    "problems": {
+      "shape": "it isn't a contest loadout (2 memories of up to 6 cards, up to 4 P-items, whole-number params).",
+      "param": "a param is above the event's limit.",
+      "stamina": "stamina is outside the event's limit.",
+      "noCards": "it has no skill cards.",
+      "card": "it has a skill card a contest doesn't take.",
+      "pItem": "it has a P-item a contest doesn't take.",
+      "customization": "a skill card has a customization it doesn't offer.",
+      "plan": "its cards and P-items aren't all one plan.",
+      "combination": "it has a unique skill card or a P-item twice, or signatures of too many P-idols."
+    }
+  },
+  "ProblemReport": {
+    "title": "Send feedback",
+    "help": "Tell us about a problem you hit or something you'd like. We read every one.",
+    "placeholder": "What happened, and what did you expect? For the simulator: what the game showed.",
+    "attached": "This page's address is sent with it, as {name}.",
+    "attachedLoadout": "This page's address and your loadout are sent with it, as {name}.",
+    "send": "Send",
+    "thanks": "Thanks! We've got it.",
+    "close": "Close",
+    "signIn": "Sign in with Discord",
+    "wait": "You sent feedback a moment ago. You can send more in {minutes, plural, one {# minute} other {# minutes}}.",
+    "failed": "Couldn't send it. Please try again.",
+    "attachedAnonymous": "This page's address is sent with it, without your name.",
+    "attachedLoadoutAnonymous": "This page's address and your loadout are sent with it, without your name.",
+    "creditHelp": "Want to be credited or answered? Sign in first.",
+    "full": "We've had a lot of feedback from signed-out players today. Sign in to send yours, or try again tomorrow."
+  },
+  "StageUsage": {
+    "note": "From the best listed run of each of {runs} players. A P-idol's own cards and P-item come with it, so they aren't listed.",
+    "pIdolNote": "From the newest listed run with this P-idol of each of {runs} players, on any stage. Its own cards and P-item come with it, so they aren't listed.",
+    "pIdols": "P-idols",
+    "skillCards": "Skill cards",
+    "pItems": "P-items",
+    "count": "{count} / {runs}",
+    "entityNote": "Used by {runs} of the {total} players in the newest listed runs, counting its + form. Below, where each of them used it last.",
+    "stages": "Stages"
   },
   "SimulatorExtensions": {
     "enableSkillCardOrder": "Specify skill card order and turn order",

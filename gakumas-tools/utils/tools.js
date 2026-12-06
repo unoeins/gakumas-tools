@@ -1,8 +1,10 @@
+import { EVENTS_RELEASED } from "@/utils/events";
 import {
   FaBook,
   FaCalculator,
   FaChartSimple,
   FaFilm,
+  FaFlag,
   FaGamepad,
   FaPercent,
   FaTrophy,
@@ -53,5 +55,12 @@ export const TOOLS = {
     path: "/shared",
     pinnable: true,
   },
+  ...(EVENTS_RELEASED && {
+    events: {
+      icon: <FaFlag />,
+      path: "/events",
+      pinnable: false,
+    },
+  }),
   */
 };

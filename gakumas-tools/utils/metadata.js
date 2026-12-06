@@ -2,6 +2,8 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { Descriptions } from "gakumas-data";
 import { getStage } from "gakumas-loadout";
 import { SITE_URL, alternateLanguages, localePath } from "@/utils/localeUrls";
+import { pIdolPath } from "@/utils/pIdolReference";
+import { pIdolLabel } from "@/utils/simulationRun";
 import { stagePath, stageTurns } from "@/utils/stageReference";
 import { formatStageNameText } from "@/utils/stages";
 
@@ -61,6 +63,31 @@ export async function generateMetadataForReference(entity, slug, locale) {
     locale,
     path: `/dex/reference/${slug}/${entity.id}`,
     title: `${entity.name} | ${category} - ${t_meta("title")}`,
+    description,
+    ogDescription: description,
+    twitterCard: "summary_large_image",
+  });
+}
+
+// A P-idol's reference page: its card name, rarity, plan and recommended effect.
+export async function generateMetadataForPIdol(pIdol, locale) {
+  const t_meta = await getTranslations({ locale, namespace: "metadata" });
+  const t_dex = await getTranslations({ locale, namespace: "Dex" });
+  const t = await getTranslations({ locale, namespace: "PIdolPage" });
+  const t_stagePage = await getTranslations({ locale, namespace: "StagePage" });
+  const name = pIdolLabel(pIdol.id);
+  const description = t("metaDescription", {
+    name,
+    rarity: pIdol.rarity,
+    plan: t_dex(`plans.${pIdol.plan}`),
+    effect: pIdol.recommendedEffect
+      ? t_stagePage("recommendedEffect", { effect: pIdol.recommendedEffect })
+      : "",
+  });
+  return buildMetadata({
+    locale,
+    path: pIdolPath(pIdol.id),
+    title: `${name} | ${t("category")} - ${t_meta("title")}`,
     description,
     ogDescription: description,
     twitterCard: "summary_large_image",
@@ -135,6 +162,24 @@ export async function generateMetadataForSharedStage(stage, count, locale) {
   return buildMetadata({
     locale,
     path: `/shared?stage=${stage.id}`,
+    title: `${name} | ${t_tools("sharedRuns.title")} - ${t_meta("title")}`,
+    description,
+    ogDescription: description,
+    twitterCard: "summary_large_image",
+  });
+}
+
+// A season's board of contest stages (/shared?season=<n>); count is the runs
+// on it, one per account per stage.
+export async function generateMetadataForSharedSeason(season, count, locale) {
+  const t_meta = await getTranslations({ locale, namespace: "metadata" });
+  const t_tools = await getTranslations({ locale, namespace: "tools" });
+  const t = await getTranslations({ locale, namespace: "SharedRunsBrowse" });
+  const name = t("seasonOption", { season });
+  const description = t("metaSeason", { count, season });
+  return buildMetadata({
+    locale,
+    path: `/shared?season=${season}`,
     title: `${name} | ${t_tools("sharedRuns.title")} - ${t_meta("title")}`,
     description,
     ogDescription: description,

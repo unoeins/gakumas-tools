@@ -5,6 +5,7 @@ import {
   StageEngine,
   StagePlayer,
   STRATEGIES,
+  resetRand,
 } from "gakumas-engine";
 import { Stages } from "gakumas-data";
 import { summarizeScores } from "./simulationRun";
@@ -18,12 +19,42 @@ export const SERVER_TIME_LIMIT_MS = 5000;
 // Fewer runs than this and the mean isn't worth ranking on.
 const MIN_RUNS = 200;
 const YIELD_EVERY = 50;
+// Run i of every shared run is played on seed SERVER_SEED + i, so the same
+// loadout on the same engine always gets the same stats, and a re-simulation
+// moves a run only when the engine changed.
+// The seeded stream is the engine's one global stream, so simulations here
+// take turns: one that starts while another runs waits for it to end.
+export const SERVER_SEED = 1;
+let simulating = Promise.resolve();
+
+/**
+ * Runs `work` once every simulation started before it here has ended, so
+ * nothing else draws from the engine's stream while it runs. Its result.
+ */
+export function takeTurn(work) {
+  const turn = simulating.then(work);
+  simulating = turn.catch(() => {});
+  return turn;
+}
 const yieldToServer = () => new Promise((resolve) => setImmediate(resolve));
 
 function stageConfigFor(doc) {
   if (!Number.isSafeInteger(doc?.stageId)) return null;
   const stage = Stages.getById(doc.stageId);
   return stage ? { stage, stageConfig: new StageConfig(stage) } : null;
+}
+
+/**
+ * The P-idol a shared run is for, as the server reads it from the loadout
+ * (its P-idol card, else its P-idol's P-item): the one an Idol Road stage is
+ * resolved for when the run is simulated here. Null if there is none.
+ */
+export function runPIdolId(doc) {
+  try {
+    return new IdolConfig(doc).pIdolId || null;
+  } catch {
+    return null;
+  }
 }
 
 function idolStageConfig(loadout, stageConfig, enterPercents) {
@@ -36,10 +67,14 @@ function idolStageConfig(loadout, stageConfig, enterPercents) {
 
 /**
  * Simulates a shared run's loadout on its game stage with the default
- * strategy: { stats, numRuns }, or null if it can't be simulated (no such
+ * strategy, on fixed seeds: { stats, numRuns }, or null if it can't be simulated (no such
  * stage, a loadout the engine refuses, or too few runs in the time allowed).
  */
-export async function simulateRunStats(
+export function simulateRunStats(doc, options) {
+  return takeTurn(() => simulateAlone(doc, options));
+}
+
+async function simulateAlone(
   doc,
   {
     numRuns = SERVER_RUNS,
@@ -70,6 +105,7 @@ export async function simulateRunStats(
     const deadline = now() + timeLimitMs;
     const scores = [];
     while (scores.length < numRuns && now() < deadline) {
+      resetRand(SERVER_SEED + scores.length);
       const result = await new StagePlayer(engine, strategy).play();
       if (!Number.isFinite(result?.score)) return null;
       scores.push(result.score);

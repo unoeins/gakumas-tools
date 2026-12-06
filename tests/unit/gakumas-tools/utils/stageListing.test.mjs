@@ -1,8 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { Stages } from "gakumas-data";
 import {
   STAGE_RUNS_LIMIT,
+  contestSeasons,
+  currentSeason,
+  parseSeason,
   placeAmongRuns,
+  seasonStageIds,
+  stageSeason,
 } from "../../../../gakumas-tools/utils/stageListing";
 
 const runs = (...medians) => medians.map((median) => ({ stats: { median } }));
@@ -59,4 +65,56 @@ test("placeAmongRuns ranks by median, as the stage lists runs, not by mean", () 
     rank: 2,
     below: false,
   });
+});
+
+test("a contest season's board has its three stages, in stage order", () => {
+  assert.deepEqual(seasonStageIds(56), [193, 194, 195]);
+  assert.deepEqual(seasonStageIds(1), [1, 2, 3]);
+  assert.deepEqual(seasonStageIds(0), []);
+  assert.deepEqual(seasonStageIds(99999), []);
+});
+
+test("contest seasons come newest first, each once, and only numbered ones", () => {
+  const seasons = contestSeasons();
+  const newest = Math.max(
+    ...Stages.getAll()
+      .filter((stage) => stage.type == "contest" && stage.season > 0)
+      .map((stage) => stage.season),
+  );
+  assert.ok(newest >= 56);
+  assert.equal(seasons[0], newest);
+  assert.equal(seasons.at(-1), 1);
+  assert.equal(new Set(seasons).size, seasons.length);
+  assert.ok(seasons.every((season) => Number.isSafeInteger(season) && season > 0));
+});
+
+test("parseSeason reads a season from a query string", () => {
+  assert.equal(parseSeason("56"), 56);
+  for (const bad of [null, "", "0", "-1", "5.5", "x"]) assert.equal(parseSeason(bad), null);
+});
+
+test("stageSeason: a contest stage's season, null otherwise", () => {
+  for (const season of contestSeasons().slice(0, 3)) {
+    for (const id of seasonStageIds(season)) {
+      assert.equal(stageSeason(id), season);
+      assert.equal(stageSeason(String(id)), season);
+    }
+  }
+  const other = Stages.getAll().find((stage) => stage.type != "contest");
+  assert.equal(stageSeason(other.id), null);
+  assert.equal(stageSeason("nope"), null);
+});
+
+test("currentSeason is the newest contest season with its stages in order", () => {
+  const current = currentSeason();
+  assert.ok(current);
+  assert.equal(current.season, contestSeasons()[0]);
+  assert.deepEqual(
+    current.stages.map((stage) => stage.id),
+    seasonStageIds(current.season)
+  );
+  for (const stage of current.stages) {
+    assert.equal(stage.type, "contest");
+    assert.equal(stageSeason(stage.id), current.season);
+  }
 });

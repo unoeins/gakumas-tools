@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FaRegPaste } from "react-icons/fa6";
 import Button from "@/components/Button";
@@ -8,7 +8,9 @@ import Modal from "@/components/Modal";
 import styles from "./ScreenshotImporterModal.module.scss";
 
 // importFn takes the chosen file, or with maxFiles > 1 an array of up to
-// maxFiles of them.
+// maxFiles of them. A screenshot can also be pasted (Ctrl+V / ⌘V anywhere
+// while the modal is open) or read with the clipboard button.
+// Paste and clipboard reading ported from unoeins/gakumas-tools.
 function ScreenshotImporterModal({
   translationNamespace,
   importFn,
@@ -18,19 +20,24 @@ function ScreenshotImporterModal({
   const t = useTranslations(translationNamespace);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  // The paste listener reads this rather than re-subscribing on each change.
+  const loadingRef = useRef(false);
 
-  const handleItem = useCallback(
-    async (item) => {
-      if (!item) return;
+  const importFiles = useCallback(
+    async (allFiles) => {
+      const files = allFiles.filter(Boolean).slice(0, maxFiles);
+      if (!files.length || loadingRef.current) return;
+      loadingRef.current = true;
       setLoading(true);
       setError(null);
       try {
-        const result = await importFn(item);
+        const result = await importFn(files);
         onSuccess(result);
       } catch (err) {
         console.error(err);
         setError(err.message || String(err));
       } finally {
+        loadingRef.current = false;
         setLoading(false);
       }
     },
@@ -38,65 +45,57 @@ function ScreenshotImporterModal({
   );
 
   const handleFile = useCallback(
-    async (e) => {
-      const files = [...e.target.files].slice(0, maxFiles);
+    (e) => {
+      const files = [...e.target.files];
       // Clear the input so choosing the same file again (to retry) fires
       // another change.
       e.target.value = "";
-      if (!files.length) return;
-      handleItem(maxFiles > 1 ? files : files[0]);
+      importFiles(files);
     },
-    [handleItem],
+    [importFiles],
   );
 
-  const readFromClipboard = useCallback(
-    async () => {
-      try {
-        const items = await navigator.clipboard.read();
-        const files = await Promise.all(items
-          .map(item => {
-            const imageType = item.types.find(type => type.startsWith('image/'));
-            if (imageType) {
-              return item.getType(imageType);
-            }
-            return null;
+  const readFromClipboard = useCallback(async () => {
+    let files;
+    try {
+      const items = await navigator.clipboard.read();
+      files = await Promise.all(
+        items
+          .map((item) => {
+            const type = item.types.find((type) => type.startsWith("image/"));
+            return type ? item.getType(type) : null;
           })
-          .filter(blob => blob));
-        if (!files.length) {
-          setError(t("noImageInClipboard"));
-          return;
-        }
-        handleItem(maxFiles > 1 ? files : files[0]);
-      } catch (err) {
-        console.error(err);
-      }
-    },
-    [handleItem, t],
-  );
+          .filter(Boolean),
+      );
+    } catch (err) {
+      // Denied, or a browser without clipboard reading.
+      console.error(err);
+      setError(t("clipboardError"));
+      return;
+    }
+    if (!files.length) {
+      setError(t("noImageInClipboard"));
+      return;
+    }
+    importFiles(files);
+  }, [importFiles, t]);
 
   useEffect(() => {
-    if (window) {
-      const pasteHandler = async (e) => {
-        try {
-          const items = e.clipboardData.items;
-          const files = [...items]
-            .filter(item => item.type.startsWith('image/'))
-            .map(item => item.getAsFile());
-          if (!files.length) {
-            setError(t("noImageInClipboard"));
-            return;
-          }
-          handleItem(maxFiles > 1 ? files : files[0]);
-        } catch (err) {
-          console.error(err);
-        }
-      };
-      window.addEventListener('paste', pasteHandler);
-      return () => {
-        window.removeEventListener('paste', pasteHandler);
-      };
-    }
-  }, [handleItem, t]);
+    const handlePaste = (e) => {
+      if (loadingRef.current) return;
+      const files = [...(e.clipboardData?.items || [])]
+        .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+        .map((item) => item.getAsFile());
+      if (!files.some(Boolean)) {
+        setError(t("noImageInClipboard"));
+        return;
+      }
+      e.preventDefault();
+      importFiles(files);
+    };
+    window.addEventListener("paste", handlePaste);
+    return () => window.removeEventListener("paste", handlePaste);
+  }, [importFiles, t]);
 
   return (
     // Closing mid-import would let the result land on whatever is open next.
@@ -113,14 +112,18 @@ function ScreenshotImporterModal({
         disabled={loading}
       />
 
-      <Button
-        className={styles.pasteButton}
-        style="blue-secondary"
-        onClick={readFromClipboard}
-      >
-        <FaRegPaste />
-        <span className={styles.buttonText}>{t("readFromClipboard")}</span>
-      </Button>
+      <div className={styles.paste}>
+        <Button
+          style="blue-secondary"
+          size="sm"
+          onClick={readFromClipboard}
+          disabled={loading}
+        >
+          <FaRegPaste />
+          {t("readFromClipboard")}
+        </Button>
+        <span className={styles.pasteHint}>{t("pasteHint")}</span>
+      </div>
 
       <div className={styles.feedback} aria-live="polite">
         {loading && (

@@ -40,6 +40,8 @@ import TierListPickerModal from "./TierListPickerModal";
 import TierRow from "./TierRow";
 import CommunityTierList from "@/components/CommunityTierList";
 import TierShareModal from "./TierShareModal";
+import { countUse } from "@/utils/countUse";
+import { reportShareUse } from "@/utils/shareUse";
 import { AVAILABLE_RANKS, sortRanks } from "./ranks";
 import styles from "./TierList.module.scss";
 
@@ -86,6 +88,18 @@ function TierList({ type }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The shared list this page was loaded with, as the server counted its
+  // open (the page's type set): editing it or taking it as yours counts as
+  // someone using it. Keeping your own list instead stops that.
+  const sharedQuery = useMemo(() => {
+    if (initialList === EMPTY_LIST) return null;
+    const query = new URLSearchParams(searchParams.toString());
+    query.set("type", type);
+    return query.toString();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const keptMineRef = useRef(false);
+
   const [list, setList] = useState(initialList);
   const listRef = useRef(list);
   listRef.current = list;
@@ -130,15 +144,25 @@ function TierList({ type }) {
   const deltas = comparing && comparison ? comparison.byId : null;
 
   const keepMine = useCallback(() => {
+    keptMineRef.current = true;
     setList(mine);
     setMine(null);
     setComparing(false);
   }, [mine]);
 
   const useTheirs = useCallback(() => {
+    reportShareUse("tierList", sharedQuery);
     setMine(null);
     setComparing(false);
-  }, []);
+  }, [sharedQuery]);
+
+  // An edit, counted once a drag settles (a cancelled drag puts it back).
+  useEffect(() => {
+    if (activeId != null || keptMineRef.current || list === initialList) return;
+    if (encodeList(list) !== encodeList(initialList)) {
+      reportShareUse("tierList", sharedQuery);
+    }
+  }, [list, activeId, initialList, sharedQuery]);
 
   // Defer URL sync until a drag finishes — hover-driven mid-drag list mutations
   // would otherwise rewrite the URL on every frame.
@@ -152,6 +176,18 @@ function TierList({ type }) {
     }
     window.history.replaceState(null, "", url);
   }, [list, activeId]);
+
+  // Back from signing in to add the list to the community tier list
+  // (CommunityPublish): open the share dialog again once the saved list is
+  // loaded and in the URL, so the player lands where they left off.
+  useEffect(() => {
+    if (!loaded) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("share") != "1") return;
+    url.searchParams.delete("share");
+    window.history.replaceState(null, "", url);
+    setShareOpen(true);
+  }, [loaded]);
 
   const pickedById = useMemo(() => {
     const m = {};
@@ -221,6 +257,7 @@ function TierList({ type }) {
   const togglePickerItem = useCallback(
     (entity) => {
       if (entity?.id == null || pickerTier == null) return;
+      countUse("tierListEdited");
       const id = entity.id;
       const currentTier = pickedByIdRef.current[id];
       if (currentTier === pickerTier) {
@@ -457,6 +494,7 @@ function TierList({ type }) {
       lastOverIdRef.current = null;
       recentlyMovedRef.current = false;
       if (!over) return;
+      countUse("tierListEdited");
       const activeId = active.id;
       const dropId = over.id;
 
