@@ -88,7 +88,7 @@ export default async function RootLayout({ params, children }) {
                                   >
                                       <main>
                                     {children}
-                                    <SiteFooter />
+                                    {/* <SiteFooter /> */}
                                   </main>
                                   </ViewTransition>
                                 </div>
