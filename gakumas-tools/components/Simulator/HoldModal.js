@@ -39,8 +39,8 @@ export default function HoldModal({ decision, onDecision, idolId }) {
       USE_CARD_FREE_SELECTION: "selectCardsToUseFree",
       USE_CARD_SELECTION: "selectCardsToUse",
       COPY_SELECTION: "selectCardsToCopy",
-      RANDOM_SELECTION: "selectRandomCards",
       GROW_SELECTION: "selectCardsToGrow",
+      RANDOM_SELECTION: "selectRandomCards",
     }[decision.type] ?? "selectCardsToMoveToHand";
 
   const toggleCard = (arrayIndex) => {

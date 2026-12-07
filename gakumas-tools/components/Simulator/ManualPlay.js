@@ -4,6 +4,7 @@ import Button from "@/components/Button";
 import Logs from "@/components/SimulatorLogs/Logs";
 import { structureLogs } from "@/utils/simulator";
 import HoldModal from "./HoldModal";
+import NewCardModal from "./NewCardModal";
 import styles from "./ManualPlay.module.scss";
 
 export default function ManualPlay({
@@ -51,8 +52,16 @@ export default function ManualPlay({
         "COPY_SELECTION",
         "RANDOM_SELECTION",
         "GROW_SELECTION",
+        "RANDOM_SELECTION",
       ].includes(pendingDecision?.type) && (
         <HoldModal
+          decision={pendingDecision}
+          onDecision={onDecision}
+          idolId={idolId}
+        />
+      )}
+      {pendingDecision?.type == "NEW_CARD_SELECTION" && (
+        <NewCardModal
           decision={pendingDecision}
           onDecision={onDecision}
           idolId={idolId}

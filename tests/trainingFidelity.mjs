@@ -47,6 +47,8 @@ const FIXTURES = [
   "training-lesson-logic",
   "produce-exam-impression",
   "produce-exam-good-condition",
+  "produce-exam-good-condition-on-midterm-row",
+  "produce-exam-impression-on-midterm-row",
   "produce-exam-impression-final",
   "produce-exam-impression-final-r9",
   "produce-exam-impression-final-r9b",
@@ -95,7 +97,16 @@ const FIXTURES = [
   "produce-exam-misuzu-g1436-final-retry",
   "produce-exam-misuzu-g1436-final-to-turn11",
   "produce-exam-misuzu-g1436-final",
+  "produce-exam-misuzu-g1436-final-exam5",
   "produce-exam-misuzu-g1690-final",
+  "produce-exam-misuzu-g1690-final-exam4",
+  "produce-exam-misuzu-g1731-final-exam4",
+  "produce-exam-sena-g1738-final-exam6",
+  "produce-exam-chinami-g1738-final-exam7",
+  "produce-exam-sumika-g1738-final-exam8",
+  "produce-exam-hiro-g1738-final-exam9",
+  "produce-exam-hiro-g1757-final-exam9-t11",
+  "produce-exam-misuzu-g1731-midterm-exam3",
   "produce-exam-saki-hif-r2-ranked-to-turn2",
   "produce-exam-saki-hif-r2-ranked-to-turn10",
   "produce-exam-saki-hif-r2-ranked-abilities-to-turn10",
@@ -120,6 +131,7 @@ const FIXTURES = [
   "produce-exam-kotone-hif-r2-to-turn4",
   "produce-exam-kotone-hif-r1-to-turn1-play3",
   "produce-exam-lilja-hif-r2-to-turn1-play3",
+  "produce-exam-lilja-hif-r2-to-turn2-play1",
   "produce-exam-saki-gr-hif-r1-to-turn2",
   "produce-exam-saki-gr-hif-r1-to-turn3-play1",
   "produce-exam-saki-gr-hif-r2-to-turn2-play1",
@@ -148,6 +160,7 @@ const FIXTURES = [
 // Captures of a produce exam that has a ProduceExams row replay through
 // that row (its gifts) and the turn order the game showed, the way the
 // simulator would run them, instead of a stage built from the capture.
+// A fixture names its row with examId; these older ones are listed here.
 const PRODUCE_EXAM_IDS = {
   "produce-exam-impression-final-r9": 1,
   "produce-exam-impression-final-r9b": 1,
@@ -182,7 +195,7 @@ const PRODUCE_EXAM_IDS = {
 };
 
 function getStage(capture) {
-  const examId = PRODUCE_EXAM_IDS[capture.fixture];
+  const examId = capture.examId ?? PRODUCE_EXAM_IDS[capture.fixture];
   if (!examId) {
     return {
       type: "capturedTraining",
@@ -194,6 +207,7 @@ function getStage(capture) {
     };
   }
   const exam = ProduceExams.getById(examId);
+  assert.ok(exam, `no produce exam row ${examId}`);
   return new StageConfig({ ...exam, turnTypes: capture.turnTypes });
 }
 
@@ -371,20 +385,27 @@ function putInHand(state, hand, wholeHand) {
 }
 
 // A P-drink, as the game used it. One that puts a random card in the hand
-// (初星スペシャル青汁) puts the card the game showed: a new copy, so nothing
-// that grew the deck's cards has grown it.
+// (初星スペシャル青汁) puts the card the game showed, picked through the
+// strategy's pickRandomNewCard as Manual play picks it: the card must be one
+// the effect can add.
 function drinkAsCaptured(engine, state, drink) {
   const pDrink = PDrinks.getById(drink.id);
   assert.equal(pDrink.name, drink.name);
-  const cardManager = engine.cardManager;
+  const strategy = engine.strategy;
+  let picks = 0;
   if (drink.addsCardId) {
-    cardManager.addRandomUpgradedCardToHand = (s) =>
-      cardManager.addCardToHand(s, drink.addsCardId);
+    strategy.pickRandomNewCard = (s, ids) => {
+      picks++;
+      const index = ids.indexOf(drink.addsCardId);
+      assert.ok(index >= 0, `${drink.addsCardId} can't be added by ${drink.name}`);
+      return index;
+    };
   }
   try {
     engine.effectManager.triggerEffects(state, pDrink.actions);
+    if (drink.addsCardId) assert.equal(picks, 1, `${drink.name} added no card`);
   } finally {
-    delete cardManager.addRandomUpgradedCardToHand;
+    delete strategy.pickRandomNewCard;
   }
 }
 
@@ -751,37 +772,24 @@ function replay(capture, play) {
     }
     // movedCardIds: the cards a play moves to the 山札 top at random
     // (天賦の才+: 「…」を山札から1枚山札の一番上に移動), in the order the ログ
-    // lists them, so the last is on top. The engine moves those copies,
-    // from the 山札 where it has one, instead of random ones.
-    let moveToTop;
+    // lists them, so the last is on top. The engine's random pick is answered,
+    // as Manual play answers it, with those copies: from the 山札 where it has
+    // one.
     let moves = 0;
     if (action.movedCardIds) {
-      const manager = engine.cardManager;
-      moveToTop = manager.moveToTopOfDeckByTarget;
-      manager.moveToTopOfDeckByTarget = function (s, targetRule, num = 1) {
-        moves++;
+      const moveToTop = engine.cardManager.moveToTopOfDeckByTarget;
+      engine.cardManager.moveToTopOfDeckByTarget = function (s, targetRule, num = 1) {
         assert.equal(num, action.movedCardIds.length, `turn ${turn}: cards moved`);
-        const candidates = this.findCardsMatchingTargetInPiles(s, targetRule, [
-          S.handCards,
-          S.deckCards,
-          S.discardedCards,
-          S.removedCards,
-        ]);
-        for (const cardId of action.movedCardIds) {
-          const match = (c) => isFixtureCard(s[S.cardMap][c.cardIdx], cardId);
-          const pick =
-            candidates.find((c) => c.pile == S.deckCards && match(c)) ??
-            candidates.find(match);
-          assert.ok(pick, `turn ${turn}: no ${cardId} to move to the 山札 top`);
-          candidates.splice(candidates.indexOf(pick), 1);
-          this.moveCardBetweenPiles(s, pick, S.deckCards, candidates);
-          s[S.movedCard] = pick.cardIdx;
-          this.logger.log(
-            s,
-            "moveCardToTopOfDeck",
-            skillCardLogEntity(s[S.cardMap][pick.cardIdx]),
-          );
-        }
+        return moveToTop.call(this, s, targetRule, num);
+      };
+      engine.strategy.pickRandomCard = (s, cards) => {
+        const cardId = action.movedCardIds[moves++];
+        assert.ok(cardId != null, `turn ${turn}: more random moves than captured`);
+        const match = (c) => isFixtureCard(s[S.cardMap][c], cardId);
+        const inDeck = cards.findIndex((c) => match(c) && s[S.deckCards].includes(c));
+        const pick = inDeck >= 0 ? inDeck : cards.findIndex(match);
+        assert.ok(pick >= 0, `turn ${turn}: no ${cardId} to move to the 山札 top`);
+        return pick;
       };
     }
     if (!action.fromDrink) {
@@ -842,11 +850,14 @@ function replay(capture, play) {
       state = engine.useCard(state, card);
     } finally {
       if (recycle) delete engine.cardManager.recycleDiscards;
-      if (moveToTop) delete engine.cardManager.moveToTopOfDeckByTarget;
+      if (action.movedCardIds) {
+        delete engine.cardManager.moveToTopOfDeckByTarget;
+        delete engine.strategy.pickRandomCard;
+      }
       if (discardHand) delete engine.cardManager.discardHand;
     }
     assert.ok(!action.nextTurnDraw || placed, `turn ${turn}: the turn ended, for nextTurnDraw`);
-    assert.equal(moves, action.movedCardIds ? 1 : 0, `turn ${turn}: random moves to the 山札 top`);
+    assert.equal(moves, action.movedCardIds?.length ?? 0, `turn ${turn}: random moves to the 山札 top`);
 
     assert.equal(holds, action.hold ? heldIds(action.hold).length : 0);
     assert.equal(grows, action.grow ? 1 : 0, `turn ${turn} grow picks`);

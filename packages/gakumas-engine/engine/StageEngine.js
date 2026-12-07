@@ -139,7 +139,11 @@ export default class StageEngine {
     state[S.pDrinks] = state[S.pDrinks].filter((_, i) => i != index);
     const source = { type: "pDrink", id: pDrink.id };
     this.logger.log(state, "entityStart", source);
+    state[S.usedDrink] = pDrink.id;
+    state[S.phase] = "processDrink";
     this.effectManager.triggerEffects(state, pDrink.actions);
+    state[S.phase] = undefined;
+    state[S.usedDrink] = null;
     this.logger.log(state, "entityEnd", source);
     this.endIfPassed(state);
     return state;

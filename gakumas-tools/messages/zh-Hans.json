@@ -487,7 +487,8 @@
     "restart": "重新开始",
     "simulationFailed": "模拟过程中出错。请重试或修改编组。",
     "showSuggestions": "显示模拟器推荐",
-    "undo": "撤销"
+    "undo": "撤销",
+    "otherExam": "其他考试"
   },
   "StrategyPicker": {
     "auto": "自动",
@@ -511,7 +512,8 @@
     "eventStageName": "{name} - 第 {stage} 舞台 - {round} 回合",
     "idolRoadStageName": "偶像之路 {name}",
     "custom": "自定义",
-    "activeSeason": "当前赛季"
+    "activeSeason": "当前赛季",
+    "otherExam": "其他考试"
   },
   "TurnOrder": {
     "label": "回合顺序（按游戏内显示）",
@@ -521,7 +523,40 @@
     "visual": "形象",
     "vocalShort": "Vo",
     "danceShort": "Da",
-    "visualShort": "Vi"
+    "visualShort": "Vi",
+    "otherExamNote": "用于列表中没有的考试。请按考试画面输入回合和应援（応援），再输入百分比。",
+    "addTurn": "添加回合",
+    "removeTurn": "删除最后一回合"
+  },
+  "StageCheers": {
+    "label": "应援（按游戏内显示）",
+    "examNote": "这是记录本考试时的应援。应援每次培育都会变化，请输入考试回合栏中显示的应援。",
+    "none": "无应援",
+    "turn": "第{turn}回合",
+    "turnLabel": "应援{index}：回合",
+    "kindLabel": "应援{index}：种类",
+    "amountLabel": "应援{index}：数值",
+    "minLabel": "应援{index}：所需好印象",
+    "buffTurnsLabel": "应援{index}：回合数",
+    "minPlaceholder": "0",
+    "minUnit": "以上时",
+    "turnsUnit": "回合",
+    "genki": "元气",
+    "stamina": "体力",
+    "halfCost": "体力消耗减半",
+    "scoreBuff": "得分提升量增加",
+    "goodImpression": "好印象（好印象○以上时）",
+    "score": "分数",
+    "condLabel": "应援{index}：条件",
+    "condMinLabel": "应援{index}：所需次数",
+    "always": "无条件",
+    "preservationTimes": "温存次数",
+    "strengthTimes": "强气次数",
+    "strength": "强气时",
+    "condMinUnit": "次以上时",
+    "remove": "删除应援{index}",
+    "add": "添加应援",
+    "reset": "恢复考试的应援"
   },
   "StagePDrinks": {
     "label": "P 饮料",
@@ -976,6 +1011,8 @@
     "selectCardsToUse": "选择 {num} 张卡片",
     "selectCardsToCopy": "选择 {num} 张卡片",
     "selectCardsToGrow": "选择 {num} 张卡片进行成长",
+    "selectRandomCard": "选择游戏中选中的卡片（不选则随机）",
+    "selectAddedCard": "选择游戏中加入的卡片（空白则随机）",
     "selectRandomCards": "选择 {num} 张卡片",
     "selectPositionToInsertCard": "选择插入卡片的位置",
     "confirm": "确认",

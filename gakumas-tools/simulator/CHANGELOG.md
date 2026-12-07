@@ -16,6 +16,19 @@ All notable changes to the contest simulator will be documented in this file.
 
 
 
+## 2026-12-07
+
+- Add preview of shirube temari
+- Add preview of shirube rinami
+- Manual play now asks which card a random effect took (a random card upgraded, moved, held, removed or used), so you can match the game; pick none to leave it random
+- Manual play now also asks which card 花萌ゆ季節 or 初星スペシャル青汁 added to the hand; leave it blank for random
+
+## 2026-12-06
+
+- Fix Manual play stopping with an error when 恩に報いる一番星 asks which cards to grow: it now asks you to pick them
+- Cheers can now hold the conditions exams show (温存になった回数, 強気になった回数, 強気の場合) and Score+
+- Add Other exam to the Produce exam tab, for exams not listed: enter the turns and cheers your exam shows, and your percentages
+
 ## 2026-12-03
 
 - Add contest season 57 preview

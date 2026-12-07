@@ -486,7 +486,8 @@
     "restart": "Reiniciar",
     "simulationFailed": "La simulación se ha detenido por un error. Vuelve a intentarlo o cambia la formación.",
     "showSuggestions": "Mostrar la jugada del simulador",
-    "undo": "Deshacer"
+    "undo": "Deshacer",
+    "otherExam": "Otro examen"
   },
   "StrategyPicker": {
     "auto": "Automática",
@@ -510,7 +511,8 @@
     "eventStageName": "{name} - Etapa {stage} - Ronda {round}",
     "idolRoadStageName": "Idol Road {name}",
     "custom": "Personalizada",
-    "activeSeason": "Temporada actual"
+    "activeSeason": "Temporada actual",
+    "otherExam": "Otro examen"
   },
   "TurnOrder": {
     "label": "Orden de turnos (como en el juego)",
@@ -520,7 +522,40 @@
     "visual": "Visual",
     "vocalShort": "Vo",
     "danceShort": "Da",
-    "visualShort": "Vi"
+    "visualShort": "Vi",
+    "otherExamNote": "Para un examen que no está en la lista. Indica sus turnos como los muestra tu examen, luego sus ánimos (応援), e introduce tus porcentajes.",
+    "addTurn": "Añadir un turno",
+    "removeTurn": "Quitar el último turno"
+  },
+  "StageCheers": {
+    "label": "Ánimos (応援, como en el juego)",
+    "examNote": "Estos son los ánimos con los que se registró este examen. Cambian en cada producción: introduce los que muestra la barra de turnos de tu examen.",
+    "none": "Sin ánimos.",
+    "turn": "Turno {turn}",
+    "turnLabel": "Ánimo {index}: turno",
+    "kindLabel": "Ánimo {index}: tipo",
+    "amountLabel": "Ánimo {index}: cantidad",
+    "minLabel": "Ánimo {index}: buena impresión necesaria",
+    "buffTurnsLabel": "Ánimo {index}: turnos",
+    "minPlaceholder": "0",
+    "minUnit": "o más:",
+    "turnsUnit": "turnos",
+    "genki": "Genki",
+    "stamina": "Resistencia",
+    "halfCost": "Turnos de coste a la mitad",
+    "scoreBuff": "Aumento de puntuación",
+    "goodImpression": "Buena impresión (si buena impresión ≥ ○)",
+    "score": "Puntuación",
+    "condLabel": "Ánimo {index}: condición",
+    "condMinLabel": "Ánimo {index}: veces necesarias",
+    "always": "Siempre",
+    "preservationTimes": "Posturas de conservación",
+    "strengthTimes": "Posturas de fuerza",
+    "strength": "Si en fuerza",
+    "condMinUnit": "o más:",
+    "remove": "Quitar ánimo {index}",
+    "add": "Añadir ánimo",
+    "reset": "Usar los ánimos del examen"
   },
   "StagePDrinks": {
     "label": "Bebidas P",
@@ -976,6 +1011,8 @@
     "selectCardsToUse": "Select {num} {num, plural, =1 {card} other {cards}} to use",
     "selectCardsToCopy": "Select {num} {num, plural, =1 {card} other {cards}} to copy",
     "selectCardsToGrow": "Selecciona {num} {num, plural, =1 {carta} other {cartas}} para hacer crecer",
+    "selectRandomCard": "Selecciona la carta que eligió el juego (ninguna: al azar)",
+    "selectAddedCard": "Selecciona la carta que añadió el juego (en blanco: al azar)",
     "selectRandomCards": "Select {num} {num, plural, =1 {card} other {cards}}",
     "selectPositionToInsertCard": "Select position to insert card",
     "confirm": "Confirmar",

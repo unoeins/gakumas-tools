@@ -4,12 +4,13 @@ import {
   fixCustomizationGroups,
   serializeCustomizations,
 } from "./customizations";
+import { deserializeCheers, serializeCheers } from "./cheers";
 import { deserializeIds, serializeIds } from "./ids";
 import {
   getDefaultParams,
   getStage,
   knownStageId,
-  produceExamIdOf,
+  isProduceExamStageId,
   TURN_TYPES,
 } from "./stages";
 import {
@@ -161,12 +162,19 @@ export function loadoutFromSearchParams(searchParams, suffix = "") {
   priorityCustomizations = priorityCustomizations || DEFAULTS.priorityCustomizations;
   priorityValues = priorityValues || DEFAULTS.priorityValues;
 
-  const isProduceExam = !!produceExamIdOf(stageId);
+  const isProduceExam = isProduceExamStageId(stageId);
   stageId = knownStageId(isProduceExam ? stageId : parseInt(stageId, 10));
   const turnTypes = isProduceExam
     ? deserializeTurnTypes(searchParams.get("turns"))
     : null;
   const customStage = turnTypes ? { turnTypes } : {};
+  if (isProduceExam && stageId) {
+    const cheers = deserializeCheers(
+      searchParams.get("cheers"),
+      getStage(stageId, customStage).turnTypes.length,
+    );
+    if (cheers) customStage.cheers = cheers;
+  }
   const pDrinkTurns = deserializePDrinkTurns(
     isProduceExam ? searchParams.get("drink_turns") : null
   );
@@ -334,9 +342,13 @@ export function loadoutToSearchParams(loadout) {
   } = loadout;
   const searchParams = new URLSearchParams();
   searchParams.set("stage", stageId);
-  if (produceExamIdOf(stageId)) {
-    const { turnTypes } = getStage(stageId, customStage);
+  if (isProduceExamStageId(stageId)) {
+    const { turnTypes, cheers, cheersEntered } = getStage(
+      stageId,
+      customStage,
+    );
     searchParams.set("turns", serializeTurnTypes(turnTypes));
+    if (cheersEntered) searchParams.set("cheers", serializeCheers(cheers));
     if (pDrinkIds?.some((id) => id)) {
       searchParams.set("drinks", serializeIds(pDrinkIds));
       if (pDrinkTurns?.some((turn, i) => pDrinkIds[i] && turn > 0)) {

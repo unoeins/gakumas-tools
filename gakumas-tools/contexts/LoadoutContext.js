@@ -19,7 +19,7 @@ import {
   deserializePDrinkTurns,
   deserializeStartStamina,
   knownStageId,
-  produceExamIdOf,
+  isProduceExamStageId,
   deserializeIds,
   StrategyCustomizations,
   DEFAULTS,
@@ -55,9 +55,12 @@ export function LoadoutContextProvider({ children }) {
   const [enterPercents, setEnterPercents] = useState(
     !!initialLoadout.enterPercents
   );
-  // A custom stage, or a produce exam's turn order ({ turnTypes }).
+  // A custom stage, or a produce exam's turn order and 応援
+  // ({ turnTypes, cheers }; cheers only once the player enters them).
   const [customStage, setCustomStage] = useState(
-    produceExamIdOf(initialLoadout.stageId) ? initialLoadout.customStage : null,
+    isProduceExamStageId(initialLoadout.stageId)
+      ? initialLoadout.customStage
+      : null,
   );
   const [supportBonus, setSupportBonus] = useState(initialLoadout.supportBonus);
   const [params, setParams] = useState(initialLoadout.params);
@@ -144,15 +147,17 @@ export function LoadoutContextProvider({ children }) {
       customStage:
         stageId == "custom"
           ? customStage
-          : produceExamIdOf(stageId)
-            ? { turnTypes: stage.turnTypes }
+          : isProduceExamStageId(stageId)
+            ? stage.cheersEntered
+              ? { turnTypes: stage.turnTypes, cheers: stage.cheers }
+              : { turnTypes: stage.turnTypes }
             : {},
       supportBonus,
       params,
       pItemIds,
-      pDrinkIds: stage?.type == "exam" || produceExamIdOf(stageId) ? pDrinkIds : [0, 0, 0, 0],
-      pDrinkTurns: stage?.type == "exam" || produceExamIdOf(stageId) ? pDrinkTurns : [0, 0, 0, 0],
-      startStamina: stage?.type == "exam" || produceExamIdOf(stageId) ? startStamina : null,
+      pDrinkIds: stage?.type == "exam" || isProduceExamStageId(stageId) ? pDrinkIds : [0, 0, 0, 0],
+      pDrinkTurns: stage?.type == "exam" || isProduceExamStageId(stageId) ? pDrinkTurns : [0, 0, 0, 0],
+      startStamina: stage?.type == "exam" || isProduceExamStageId(stageId) ? startStamina : null,
       skillCardIdGroups,
       customizationGroups,
       hifAbilityIds,
@@ -223,14 +228,17 @@ export function LoadoutContextProvider({ children }) {
         }, {});
       }
       setCustomStage(custom);
-    } else if (produceExamIdOf(loadout.stageId)) {
-      setCustomStage({ turnTypes: loadout.customStage?.turnTypes });
+    } else if (isProduceExamStageId(loadout.stageId)) {
+      setCustomStage({
+        turnTypes: loadout.customStage?.turnTypes,
+        cheers: loadout.customStage?.cheers,
+      });
     }
     setSupportBonus(loadout.supportBonus);
     setMemorySlots([null, null]);
     setParams(loadout.params);
     setPItemIds(loadout.pItemIds);
-    if (produceExamIdOf(loadout.stageId)) {
+    if (isProduceExamStageId(loadout.stageId)) {
       setPDrinkIds(deserializePDrinkIds(loadout.pDrinkIds?.join("-")));
       setPDrinkTurns(deserializePDrinkTurns(loadout.pDrinkTurns?.join("-")));
       setStartStamina(deserializeStartStamina(loadout.startStamina));
@@ -326,12 +334,12 @@ export function LoadoutContextProvider({ children }) {
 
   useEffect(() => {
     // 4 slots, or in a produce exam one empty slot after the last filled one.
-    setPItemIds((cur) => fitPItemSlots(cur, !!produceExamIdOf(stageId)));
+    setPItemIds((cur) => fitPItemSlots(cur, stage?.type == "exam" || isProduceExamStageId(stageId)));
     // If fewer than 4 pDrinkIds, pad with 0s
     if (pDrinkIds.length < 4) {
       setPDrinkIds((cur) => cur.concat(new Array(4 - cur.length).fill(0)));
     }
-  }, [pItemIds, pDrinkIds]);
+  }, [pItemIds, pDrinkIds, stage, stageId]);
 
   useEffect(() => {
     const size = STARTING_EFFECTS.length;
@@ -934,9 +942,28 @@ export function LoadoutContextProvider({ children }) {
 
   // The turn order a produce exam shows in game, one entry per turn.
   const setTurnType = useCallback((turnIndex, type) => {
-    const turnTypes = [...stageRef.current.turnTypes];
-    turnTypes[turnIndex] = type;
-    setCustomStage({ turnTypes });
+    const { turnTypes, cheers, cheersEntered } = stageRef.current;
+    const next = [...turnTypes];
+    next[turnIndex] = type;
+    setCustomStage(
+      cheersEntered ? { turnTypes: next, cheers } : { turnTypes: next },
+    );
+  }, []);
+
+  // The turns of an exam with no row, as the player's exam shows them.
+  // 応援 past the last turn go with it.
+  const setTurnTypes = useCallback((turnTypes) => {
+    const { cheers, cheersEntered } = stageRef.current;
+    const kept = cheersEntered
+      ? cheers.filter((cheer) => cheer.turn <= turnTypes.length)
+      : null;
+    setCustomStage(kept ? { turnTypes, cheers: kept } : { turnTypes });
+  }, []);
+
+  // The 応援 a produce exam shows in game; null goes back to the exam's own.
+  const setCheers = useCallback((cheers) => {
+    const { turnTypes } = stageRef.current;
+    setCustomStage(cheers ? { turnTypes, cheers } : { turnTypes });
   }, []);
 
   const setMemory = useCallback((memory, index) => {
@@ -972,6 +999,8 @@ export function LoadoutContextProvider({ children }) {
       setMemory,
       selectStage,
       setTurnType,
+      setCheers,
+      setTurnTypes,
       setSupportBonus,
       setEnterPercents,
       setParams,
@@ -1021,6 +1050,8 @@ export function LoadoutContextProvider({ children }) {
       setMemory,
       selectStage,
       setTurnType,
+      setCheers,
+      setTurnTypes,
       replacePItemId,
       replacePDrinkId,
       setPDrinkTurn,

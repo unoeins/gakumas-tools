@@ -315,19 +315,6 @@ export default class CardManager extends EngineComponent {
     return null;
   }
 
-  pickRandomCardIndex(state, cards, size, isRawId = false) {
-    if (size === 1) return 0;
-    if (this.getConfig(state).simulator.enableSelectRandomCards &&
-        !state[S.nullifySelect]) {
-      if (typeof cards === "function") {
-        cards = cards(state);
-      }
-      return this.engine.strategy.pickRandomCard(state, cards, isRawId);
-    } else {
-      return Math.floor(getRand(state) * size);
-    }
-  }
-
   selectRandomInsertIndex(state, cards, size, reverse = true) {
     if (size === 0) return 0;
     if (this.getConfig(state).simulator.enableSelectRandomCards &&
@@ -1097,6 +1084,24 @@ export default class CardManager extends EngineComponent {
     }
   }
 
+  // Which of `cards` (cardMap indices) a random effect takes. The strategy
+  // may name it (Manual play mirrors the card the game showed); otherwise,
+  // or when it names none, a random one, as before.
+  // `ask` names the strategy's hook: pickRandomCard for cards already in the
+  // run, pickRandomNewCard for skill card ids an effect adds.
+  pickRandomIndex(state, cards, ask = "pickRandomCard") {
+    const picked = this.engine.strategy?.[ask]?.(state, cards);
+    if (Number.isInteger(picked) && picked >= 0 && picked < cards.length) {
+      return picked;
+    }
+    if (this.getConfig(state).simulator.enableSelectRandomCards &&
+        !state[S.nullifySelect]) {
+      const isRawId = ask == "pickRandomNewCard";
+      return this.engine.strategy.pickRandomCard(state, cards, isRawId);
+    }
+    return Math.floor(getRand() * cards.length);
+  }
+
   upgradeRandomCardInHand(state) {
     let unupgradedCards = [];
     for (let i = 0; i < state[S.handCards].length; i++) {
@@ -1105,8 +1110,8 @@ export default class CardManager extends EngineComponent {
       }
     }
     if (!unupgradedCards.length) return;
-    const randomCard = unupgradedCards[
-      this.pickRandomCardIndex(state, unupgradedCards, unupgradedCards.length)];
+    const randomCard =
+      unupgradedCards[this.pickRandomIndex(state, unupgradedCards)];
     this.upgrade(state, randomCard);
     this.logger.log(state, "upgradeRandomCardInHand", skillCardLogEntity(state[S.cardMap][randomCard]));
   }
@@ -1143,12 +1148,14 @@ export default class CardManager extends EngineComponent {
       plans: [this.getConfig(state).idol.plan, "free"],
       sourceTypes: ["produce"],
     }).filter((card) => card.upgraded);
-    const skillCard = validSkillCards[this.pickRandomCardIndex(
-      state,
-      () => validSkillCards.map((c) => c.id),
-      validSkillCards.length,
-      true,
-    )];
+    const skillCard =
+      validSkillCards[
+        this.pickRandomIndex(
+          state,
+          validSkillCards.map((card) => card.id),
+          "pickRandomNewCard",
+        )
+      ];
     const cardIdx = this.createCard(state, skillCard);
     // Hand size limit
     if (state[S.handCards].length < 5) {
@@ -1171,12 +1178,13 @@ export default class CardManager extends EngineComponent {
       this.getConfig(state).initialCardIds || this.getConfig(state).defaultCardIds
     )];
     for (let i = 0; i < num; i++) {
-      const cardId = validSkillCards[this.pickRandomCardIndex(
-        state,
-        validSkillCards,
-        validSkillCards.length,
-        true,
-      )];
+      const cardId = validSkillCards[
+        this.pickRandomIndex(
+          state,
+          validSkillCards,
+          "pickRandomNewCard",
+        )
+      ];
       this.addCardToDeck(state, cardId);
     }
   }
@@ -1247,11 +1255,13 @@ export default class CardManager extends EngineComponent {
 
     if (!matchingCards.length) return;
 
-    const pick = matchingCards[this.pickRandomCardIndex(
-      state,
-      () => matchingCards.map((c) => c.cardIdx),
-      matchingCards.length,
-    )];
+    const pick =
+      matchingCards[
+        this.pickRandomIndex(
+          state,
+          matchingCards.map((c) => c.cardIdx),
+        )
+      ];
     state[pick.pile].splice(pick.index, 1);
     state[S.handCards].push(pick.cardIdx);
 
@@ -1279,11 +1289,13 @@ export default class CardManager extends EngineComponent {
 
     if (!matchingCards.length) return;
 
-    const pick = matchingCards[this.pickRandomCardIndex(
-      state,
-      () => matchingCards.map((c) => c.cardIdx),
-      matchingCards.length,
-    )];
+    const pick =
+      matchingCards[
+        this.pickRandomIndex(
+          state,
+          matchingCards.map((c) => c.cardIdx),
+        )
+      ];
     state[pick.pile].splice(pick.index, 1);
     state[S.handCards].push(pick.cardIdx);
 
@@ -1440,8 +1452,8 @@ export default class CardManager extends EngineComponent {
   useRandomCardFree(state, targetRule) {
     const targetCards = this.getTargetRuleCards(state, targetRule);
     if (!targetCards.size) return;
-    const cards = Array.from(targetCards);
-    const card = cards[this.pickRandomCardIndex(state, cards, cards.length)];
+    const cards = [...targetCards];
+    const card = cards[this.pickRandomIndex(state, cards)];
     const pile = this.findCardPile(state, card);
     if (!pile) return;
     const prevUsedCard = state[S.usedCard];
@@ -1554,11 +1566,13 @@ export default class CardManager extends EngineComponent {
     }
 
     if (!candidates.length) return;
-    const pick = candidates[this.pickRandomCardIndex(
-      state,
-      () => candidates.map((c) => c.cardIdx),
-      candidates.length,
-    )];
+    const pick =
+      candidates[
+        this.pickRandomIndex(
+          state,
+          candidates.map((c) => c.cardIdx),
+        )
+      ];
     state[pick.pile].splice(pick.index, 1);
     state[S.removedCards].push(pick.cardIdx);
     this.logger.log(state, "removeCard", skillCardLogEntity(state[S.cardMap][pick.cardIdx]));
@@ -1738,7 +1752,7 @@ export default class CardManager extends EngineComponent {
     const cards = Array.from(targetCards);
     if (!cards.length) return;
     for (let j = 0; j < num && cards.length > 0; j++) {
-      const pickIndex = this.pickRandomCardIndex(state, cards, cards.length);
+      const pickIndex = this.pickRandomIndex(state, cards);
       const cardIdx = cards.splice(pickIndex, 1)[0];
       for (let i = 0; i < CARD_PILES.length; i++) {
         const pileIdx = state[CARD_PILES[i]].indexOf(cardIdx);
@@ -1818,10 +1832,9 @@ export default class CardManager extends EngineComponent {
     for (let j = 0; j < num && candidates.length; j++) {
       if (state[S.handCards].length >= 5) break;
 
-      const pickIndex = this.pickRandomCardIndex(
+      const pickIndex = this.pickRandomIndex(
         state,
-        () => candidates.map((c) => c.cardIdx),
-        candidates.length,
+        candidates.map((c) => c.cardIdx),
       );
       const pick = candidates.splice(pickIndex, 1)[0];
       this.moveCardBetweenPiles(state, pick, S.handCards, candidates);
@@ -1852,11 +1865,13 @@ export default class CardManager extends EngineComponent {
 
     if (!matchingCards.length) return;
 
-    const pick = matchingCards[this.pickRandomCardIndex(
-      state,
-      () => matchingCards.map((c) => c.cardIdx),
-      matchingCards.length,
-    )];
+    const pick =
+      matchingCards[
+        this.pickRandomIndex(
+          state,
+          matchingCards.map((c) => c.cardIdx),
+        )
+      ];
     state[pick.pile].splice(pick.index, 1);
     state[S.deckCards].push(pick.cardIdx);
 
@@ -1874,10 +1889,9 @@ export default class CardManager extends EngineComponent {
     ]);
 
     for (let j = 0; j < num && candidates.length; j++) {
-      const pickIndex = this.pickRandomCardIndex(
+      const pickIndex = this.pickRandomIndex(
         state,
-        () => candidates.map((c) => c.cardIdx),
-        candidates.length,
+        candidates.map((c) => c.cardIdx),
       );
       const pick = candidates.splice(pickIndex, 1)[0];
       this.moveCardBetweenPiles(state, pick, S.deckCards, candidates);

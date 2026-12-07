@@ -39,6 +39,7 @@ import StageSharedRuns from "@/components/StageSharedRuns";
 import StrategyPicker from "@/components/StrategyPicker";
 import StagePDrinks from "@/components/StagePDrinks";
 import StageStartStamina from "@/components/StageStartStamina";
+import StageCheers from "@/components/StageCheers";
 import TurnOrder from "@/components/TurnOrder";
 import LoadoutContext from "@/contexts/LoadoutContext";
 import SimulationRunsContext from "@/contexts/SimulationRunsContext";
@@ -54,6 +55,7 @@ import {
 } from "@/simulator/workerPool";
 import c from "@/utils/classNames";
 import { countMonthly, countUse } from "@/utils/countUse";
+import { simulatorStageEvent } from "@/utils/featureUse";
 import { createProgressStore } from "@/utils/progressStore";
 import { FROM_DEX, reportShareUse } from "@/utils/shareUse";
 import useSimulatorShare from "@/components/ShareModal/useSimulatorShare";
@@ -309,9 +311,16 @@ export default function Simulator() {
     setSimError(t("simulationFailed"));
   }
 
+  // This browser ran the simulator this month, and on this kind of stage.
+  function countSimulatorUser() {
+    countMonthly("simulatorUser");
+    const stageEvent = simulatorStageEvent(stage.type);
+    if (stageEvent) countMonthly(stageEvent);
+  }
+
   function startManualPlay() {
     reportUse();
-    countMonthly("simulatorUser");
+    countSimulatorUser();
     if (fromDex) countUse("dexSimulatorRun");
     countUse("manualPlayStarted");
     const input = getInput();
@@ -363,6 +372,8 @@ export default function Simulator() {
       const strategy = new ManualStrategy(
         engine,
         replayingCallback(wrappedInputCallback, replay, answers),
+        // Ask which card each random effect takes, to follow the game's.
+        { pickRandom: true },
       );
       engine.strategy = strategy;
 
@@ -383,7 +394,7 @@ export default function Simulator() {
 
   async function runSimulation() {
     reportUse();
-    countMonthly("simulatorUser");
+    countSimulatorUser();
     if (fromDex) countUse("dexSimulatorRun");
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -465,6 +476,7 @@ export default function Simulator() {
         {stage.type == "produceExam" && (
           <>
             <TurnOrder />
+            <StageCheers />
             <StagePDrinks
               pDrinkIds={loadout.pDrinkIds}
               size={"fill"}

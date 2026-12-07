@@ -495,7 +495,8 @@
     "restart": "再開",
     "simulationFailed": "シミュレーション中にエラーが発生しました。もう一度実行するか、編成を変更してください。",
     "showSuggestions": "シミュレーターのおすすめを表示",
-    "undo": "取り消す"
+    "undo": "取り消す",
+    "otherExam": "その他の試験"
   },
   "StrategyPicker": {
     "auto": "自動",
@@ -519,7 +520,8 @@
     "eventStageName": "{name} ステージ{stage} {round}周目",
     "idolRoadStageName": "アイドルへの道 {name}",
     "custom": "カスタム",
-    "activeSeason": "開催中のシーズン"
+    "activeSeason": "開催中のシーズン",
+    "otherExam": "その他の試験"
   },
   "TurnOrder": {
     "label": "ターン順（ゲーム内の表示どおり）",
@@ -529,7 +531,40 @@
     "visual": "ビジュアル",
     "vocalShort": "Vo",
     "danceShort": "Da",
-    "visualShort": "Vi"
+    "visualShort": "Vi",
+    "otherExamNote": "一覧にない試験用です。試験画面のとおりにターンと応援を入力し、%を入力してください。",
+    "addTurn": "ターンを追加",
+    "removeTurn": "最後のターンを削除"
+  },
+  "StageCheers": {
+    "label": "応援（ゲーム内の表示どおり）",
+    "examNote": "この試験を記録したときの応援です。応援はプロデュースごとに変わるので、試験のターン表示にある応援を入力してください。",
+    "none": "応援なし",
+    "turn": "{turn}ターン目",
+    "turnLabel": "応援{index}: ターン",
+    "kindLabel": "応援{index}: 種類",
+    "amountLabel": "応援{index}: 量",
+    "minLabel": "応援{index}: 必要な好印象",
+    "buffTurnsLabel": "応援{index}: ターン数",
+    "minPlaceholder": "0",
+    "minUnit": "以上の場合",
+    "turnsUnit": "ターン",
+    "genki": "元気",
+    "stamina": "体力",
+    "halfCost": "消費体力減少",
+    "scoreBuff": "スコア上昇量増加",
+    "goodImpression": "好印象（好印象が○以上の場合）",
+    "score": "スコア",
+    "condLabel": "応援{index}：条件",
+    "condMinLabel": "応援{index}：必要な回数",
+    "always": "条件なし",
+    "preservationTimes": "温存になった回数が",
+    "strengthTimes": "強気になった回数が",
+    "strength": "強気の場合",
+    "condMinUnit": "回以上の場合",
+    "remove": "応援{index}を削除",
+    "add": "応援を追加",
+    "reset": "試験の応援に戻す"
   },
   "StagePDrinks": {
     "label": "Pドリンク",
@@ -985,6 +1020,8 @@
     "selectCardsToUse": "コストを消費して使用するカードを{num}枚選択",
     "selectCardsToCopy": "コピーするカードを{num}枚選択",
     "selectCardsToGrow": "成長させるカードを{num}枚選択",
+    "selectRandomCard": "ゲームで選ばれたカードを選択（選ばなければランダム）",
+    "selectAddedCard": "ゲームで追加されたカードを選択（空欄ならランダム）",
     "selectRandomCards": "{num}枚のカードを選択",
     "selectPositionToInsertCard": "カードを挿入する箇所を選択",
     "confirm": "確認",

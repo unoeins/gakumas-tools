@@ -487,7 +487,8 @@
     "restart": "Restart",
     "simulationFailed": "The simulation stopped with an error. Try again, or change the loadout.",
     "showSuggestions": "Show the simulator's pick",
-    "undo": "Undo"
+    "undo": "Undo",
+    "otherExam": "Other exam"
   },
   "StrategyPicker": {
     "auto": "Auto",
@@ -511,7 +512,8 @@
     "eventStageName": "{name} - Stage {stage} - Round {round}",
     "idolRoadStageName": "Idol Road {name}",
     "custom": "Custom",
-    "activeSeason": "Current season"
+    "activeSeason": "Current season",
+    "otherExam": "Other exam"
   },
   "TurnOrder": {
     "label": "Turn order (as shown in game)",
@@ -521,7 +523,40 @@
     "visual": "Visual",
     "vocalShort": "Vo",
     "danceShort": "Da",
-    "visualShort": "Vi"
+    "visualShort": "Vi",
+    "otherExamNote": "Pick this for an exam not listed. Set its turns as your exam shows them, then its cheers, and enter your percentages.",
+    "addTurn": "Add a turn",
+    "removeTurn": "Remove the last turn"
+  },
+  "StageCheers": {
+    "label": "Cheers (応援, as shown in game)",
+    "examNote": "These are the cheers this exam was captured with. They change between runs: enter the ones your exam's turn bar shows.",
+    "none": "No cheers.",
+    "turn": "Turn {turn}",
+    "turnLabel": "Cheer {index}: turn",
+    "kindLabel": "Cheer {index}: kind",
+    "amountLabel": "Cheer {index}: amount",
+    "minLabel": "Cheer {index}: good impression needed",
+    "buffTurnsLabel": "Cheer {index}: turns",
+    "minPlaceholder": "0",
+    "minUnit": "or more:",
+    "turnsUnit": "turns",
+    "genki": "Genki",
+    "stamina": "Stamina",
+    "halfCost": "Half cost turns",
+    "scoreBuff": "Score increase",
+    "goodImpression": "Good impression (if good impression ≥ ○)",
+    "score": "Score",
+    "condLabel": "Cheer {index}: condition",
+    "condMinLabel": "Cheer {index}: times needed",
+    "always": "Always",
+    "preservationTimes": "Preservation stances",
+    "strengthTimes": "Strength stances",
+    "strength": "If in strength",
+    "condMinUnit": "or more:",
+    "remove": "Remove cheer {index}",
+    "add": "Add cheer",
+    "reset": "Use the exam's cheers"
   },
   "StagePDrinks": {
     "label": "P-drinks",
@@ -976,6 +1011,8 @@
     "selectCardsToUse": "Select {num} {num, plural, =1 {card} other {cards}} to use",
     "selectCardsToCopy": "Select {num} {num, plural, =1 {card} other {cards}} to copy",
     "selectCardsToGrow": "Select {num} {num, plural, =1 {card} other {cards}} to grow",
+    "selectRandomCard": "Select the card the game picked (none: random)",
+    "selectAddedCard": "Select the card the game added (blank: random)",
     "selectRandomCards": "Select {num} {num, plural, =1 {card} other {cards}}",
     "selectPositionToInsertCard": "Select position to insert card",
     "confirm": "Confirm",
