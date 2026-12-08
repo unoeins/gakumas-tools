@@ -78,6 +78,10 @@
       "title": "イベント",
       "description": "独自のステージを全員同じ山札で。週ごとのランキング"
     },
+    "whatsNew": {
+      "title": "新着",
+      "description": "日ごとにサイトへ追加されたスキルカード・Pアイテム・Pアイドル・ステージ"
+    },
     "contestPlayer": {
       "title": "コンテストプレイヤー",
       "description": "コンテスト編成を作成、実際にコンテストをプレイし、動作を確認する"
@@ -231,6 +235,10 @@
       "hifTop100": {
         "title": "H.I.F上位100人",
         "description": "Pランキング上位100人がH.I.F本戦で使ったPアイテム・メモリー（アイドル別）"
+      },
+      "whatsNew": {
+        "title": "新着",
+        "description": "日ごとにサイトへ追加されたスキルカード・Pアイテム・Pアイドル・ステージ"
       }
     }
   },
@@ -496,7 +504,9 @@
     "simulationFailed": "シミュレーション中にエラーが発生しました。もう一度実行するか、編成を変更してください。",
     "showSuggestions": "シミュレーターのおすすめを表示",
     "undo": "取り消す",
-    "otherExam": "その他の試験"
+    "otherExam": "その他の試験",
+    "lesson": "レッスン",
+    "lessonParams": "レッスンのスコアにはVo/Da/Viの倍率がかからないため、ここでは体力のみ使います。"
   },
   "StrategyPicker": {
     "auto": "自動",
@@ -521,7 +531,8 @@
     "idolRoadStageName": "アイドルへの道 {name}",
     "custom": "カスタム",
     "activeSeason": "開催中のシーズン",
-    "otherExam": "その他の試験"
+    "otherExam": "その他の試験",
+    "lesson": "レッスン"
   },
   "TurnOrder": {
     "label": "ターン順（ゲーム内の表示どおり）",
@@ -534,7 +545,8 @@
     "visualShort": "Vi",
     "otherExamNote": "一覧にない試験用です。試験画面のとおりにターンと応援を入力し、%を入力してください。",
     "addTurn": "ターンを追加",
-    "removeTurn": "最後のターンを削除"
+    "removeTurn": "最後のターンを削除",
+    "lessonNote": "レッスンのターン数を設定してください。ターンをタップするとレッスン全体のタイプが変わります。"
   },
   "StageCheers": {
     "label": "応援（ゲーム内の表示どおり）",
@@ -731,6 +743,17 @@
     "staleResults": "この結果は変更前の編成のものです",
     "rehearsal": "リハーサル",
     "shareRun": "共有",
+    "targetScore": "目標スコア",
+    "targetChance": "{chance}の試行が到達（{reached}/{runs}）",
+    "targetHint": "スコアを入力すると到達率を表示します",
+    "lesson_clear": "CLEAR",
+    "lesson_perfect": "PERFECT",
+    "lessonChance": "{chance} ({reached}/{runs})",
+    "lessonTurns": "ターン",
+    "lessonTurnsValue": "平均 {turns} / {count}",
+    "lessonGain": "パラメータ上昇",
+    "lessonGainValue": "平均 +{gain}（スコア + {percent}%）",
+    "lessonHint": "CLEARとPERFECTを入力すると、到達する割合を表示します。",
     "useStats": "使用回数",
     "conditionalUseStats": "条件付き使用回数",
     "priorityStats": "優先度比較",
@@ -785,7 +808,8 @@
     "listOnStage": "ステージのページに載せる",
     "unlistFromStage": "ステージのページから外す",
     "listed": "掲載中",
-    "listFailed": "掲載の変更に失敗しました"
+    "listFailed": "掲載の変更に失敗しました",
+    "reachTitle": "目標スコア{target}に到達した試行の割合"
   },
   "SharedRun": {
     "untitled": "共有された編成",
@@ -1322,6 +1346,22 @@
     "count": "{count} / {runs}",
     "entityNote": "最新の公開ランを共有した{total}人のうち{runs}人が使用しています（+も含む）。以下は各プレイヤーがこれを使った最新のランから集計しています。",
     "stages": "ステージ"
+  },
+  "WhatsNew": {
+    "title": "新着",
+    "intro": "Gakumas Toolsに追加されたものを新しい日から順に表示します。予告されたカードやPアイドルは予告時に追加するため、ゲームへの実装より前の日になることがあります。",
+    "justAdded": "追加されたばかり",
+    "newer": "新しい日",
+    "older": "前の日",
+    "pageOf": "{page} / {pages} ページ",
+    "pages": "ページ",
+    "firstDay": "サイトのデータ履歴が始まった時点でゲームにあったものは、最初の日にまとめています。"
+  },
+  "StageLesson": {
+    "clearScore": "CLEAR",
+    "perfectScore": "PERFECT",
+    "bonusPercent": "パラメータボーナス(%)",
+    "note": "レッスン画面のとおりにCLEARとPERFECTを入力してください（PERFECTがなければ空欄）。最後の目標に届くとレッスンは終わります（CLEARではゲームで確認済み、PERFECTは未確認）。パラメータボーナスはプロデュース画面のそのパラメータの%です。"
   },
   "SimulatorExtensions": {
     "enableSkillCardOrder": "スキルカード順、ターン順を指定する",

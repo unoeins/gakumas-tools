@@ -70,6 +70,10 @@
       "title": "Eventos",
       "description": "Nuestras propias etapas, las mismas cartas para todos, con clasificación semanal"
     },
+    "whatsNew": {
+      "title": "Novedades",
+      "description": "Las cartas de habilidad, objetos P, ídolos P y escenarios añadidos al sitio cada día"
+    },
     "contestPlayer": {
       "title": "Contest Player",
       "description": "Create contest loadouts, actually play contests"
@@ -206,6 +210,9 @@
       "support-cards": "Cartas de apoyo",
       "stages": "Etapas"
     },
+    "tabShort": {
+      "skill-cards": "Cartas"
+    },
     "categories": {
       "reference": {
         "title": "Referencia",
@@ -222,6 +229,10 @@
       "hifTop100": {
         "title": "Top 100 de H.I.F",
         "description": "Lo que usó el top 100 de la clasificación P de cada ídolo en el H.I.F 本戦"
+      },
+      "whatsNew": {
+        "title": "Novedades",
+        "description": "Las cartas de habilidad, objetos P, ídolos P y escenarios añadidos al sitio cada día"
       }
     }
   },
@@ -487,7 +498,9 @@
     "simulationFailed": "La simulación se ha detenido por un error. Vuelve a intentarlo o cambia la formación.",
     "showSuggestions": "Mostrar la jugada del simulador",
     "undo": "Deshacer",
-    "otherExam": "Otro examen"
+    "otherExam": "Otro examen",
+    "lesson": "Lección",
+    "lessonParams": "En una lección la puntuación no se multiplica por Vo/Da/Vi, así que aquí solo se usa la resistencia."
   },
   "StrategyPicker": {
     "auto": "Automática",
@@ -512,7 +525,8 @@
     "idolRoadStageName": "Idol Road {name}",
     "custom": "Personalizada",
     "activeSeason": "Temporada actual",
-    "otherExam": "Otro examen"
+    "otherExam": "Otro examen",
+    "lesson": "Lección"
   },
   "TurnOrder": {
     "label": "Orden de turnos (como en el juego)",
@@ -525,7 +539,8 @@
     "visualShort": "Vi",
     "otherExamNote": "Para un examen que no está en la lista. Indica sus turnos como los muestra tu examen, luego sus ánimos (応援), e introduce tus porcentajes.",
     "addTurn": "Añadir un turno",
-    "removeTurn": "Quitar el último turno"
+    "removeTurn": "Quitar el último turno",
+    "lessonNote": "Indica los turnos de la lección. Toca un turno para cambiar el tipo de toda la lección."
   },
   "StageCheers": {
     "label": "Ánimos (応援, como en el juego)",
@@ -722,6 +737,17 @@
     "staleResults": "Estos resultados son de una formación anterior",
     "rehearsal": "Ensayo",
     "shareRun": "Compartir",
+    "targetScore": "Puntuación objetivo",
+    "targetChance": "El {chance} de las simulaciones la alcanza ({reached}/{runs})",
+    "targetHint": "Introduce una puntuación para ver con qué frecuencia se alcanza",
+    "lesson_clear": "CLEAR",
+    "lesson_perfect": "PERFECT",
+    "lessonChance": "{chance} ({reached}/{runs})",
+    "lessonTurns": "Turnos",
+    "lessonTurnsValue": "{turns} de {count} de media",
+    "lessonGain": "Subida de parámetro",
+    "lessonGainValue": "+{gain} de media (puntuación + {percent}%)",
+    "lessonHint": "Introduce CLEAR y PERFECT de la lección para ver con qué frecuencia se alcanzan.",
     "useStats": "Usage count",
     "conditionalUseStats": "Conditional usage count",
     "priorityStats": "Priority comparison",
@@ -776,7 +802,8 @@
     "listOnStage": "Mostrar en la página de la etapa",
     "unlistFromStage": "Ocultar de la página de la etapa",
     "listed": "Visible",
-    "listFailed": "No se ha podido cambiar dónde se muestra"
+    "listFailed": "No se ha podido cambiar dónde se muestra",
+    "reachTitle": "Parte de las simulaciones que alcanzan la puntuación objetivo {target}"
   },
   "SharedRun": {
     "untitled": "Simulación compartida",
@@ -1313,6 +1340,22 @@
     "count": "{count} / {runs}",
     "entityNote": "Lo usan {runs} de los {total} jugadores de las partidas publicadas más recientes, contando su forma +. Abajo, dónde lo usó cada uno por última vez.",
     "stages": "Etapas"
+  },
+  "WhatsNew": {
+    "title": "Novedades",
+    "intro": "Lo añadido a Gakumas Tools cada día, de lo más nuevo a lo más antiguo. Las cartas e ídolos P anunciados se añaden al anunciarse, así que su día puede ser anterior a su llegada al juego.",
+    "justAdded": "Recién añadido",
+    "newer": "Más recientes",
+    "older": "Más antiguos",
+    "pageOf": "Página {page} de {pages}",
+    "pages": "Páginas",
+    "firstDay": "Todo lo que ya estaba en el juego cuando empieza el historial de datos del sitio aparece en su primer día."
+  },
+  "StageLesson": {
+    "clearScore": "CLEAR",
+    "perfectScore": "PERFECT",
+    "bonusPercent": "Bonus de parámetro (%)",
+    "note": "Introduce CLEAR y PERFECT como los muestra la lección (deja PERFECT vacío si no aparece); la lección termina al alcanzar el último (visto en el juego con CLEAR; con PERFECT aún sin confirmar). El bonus de parámetro es el % de ese parámetro en la pantalla de producción."
   },
   "SimulatorExtensions": {
     "enableSkillCardOrder": "Specify skill card order and turn order",

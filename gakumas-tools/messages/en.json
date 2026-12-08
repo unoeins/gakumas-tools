@@ -70,6 +70,10 @@
       "title": "Events",
       "description": "Our own stages, the same draws for everyone, on a weekly board"
     },
+    "whatsNew": {
+      "title": "What's new",
+      "description": "The skill cards, P-items, P-idols and stages added to the site on each day"
+    },
     "contestPlayer": {
       "title": "Contest Player",
       "description": "Create contest loadouts, actually play contests"
@@ -223,6 +227,10 @@
       "hifTop100": {
         "title": "H.I.F Top 100",
         "description": "What each idol's P ranking top 100 ran in the H.I.F 本戦"
+      },
+      "whatsNew": {
+        "title": "What's new",
+        "description": "The skill cards, P-items, P-idols and stages added to the site on each day"
       }
     }
   },
@@ -488,7 +496,9 @@
     "simulationFailed": "The simulation stopped with an error. Try again, or change the loadout.",
     "showSuggestions": "Show the simulator's pick",
     "undo": "Undo",
-    "otherExam": "Other exam"
+    "otherExam": "Other exam",
+    "lesson": "Lesson",
+    "lessonParams": "In a lesson the score isn't multiplied by Vo/Da/Vi, so only stamina is used here."
   },
   "StrategyPicker": {
     "auto": "Auto",
@@ -513,7 +523,8 @@
     "idolRoadStageName": "Idol Road {name}",
     "custom": "Custom",
     "activeSeason": "Current season",
-    "otherExam": "Other exam"
+    "otherExam": "Other exam",
+    "lesson": "Lesson"
   },
   "TurnOrder": {
     "label": "Turn order (as shown in game)",
@@ -526,7 +537,8 @@
     "visualShort": "Vi",
     "otherExamNote": "Pick this for an exam not listed. Set its turns as your exam shows them, then its cheers, and enter your percentages.",
     "addTurn": "Add a turn",
-    "removeTurn": "Remove the last turn"
+    "removeTurn": "Remove the last turn",
+    "lessonNote": "Set the lesson's turns. Tap a turn to change the type of the whole lesson."
   },
   "StageCheers": {
     "label": "Cheers (応援, as shown in game)",
@@ -723,6 +735,17 @@
     "staleResults": "These results are from an earlier loadout",
     "rehearsal": "Rehearsal",
     "shareRun": "Share",
+    "targetScore": "Target score",
+    "targetChance": "{chance} of runs reach it ({reached}/{runs})",
+    "targetHint": "Enter a score to see how often runs reach it",
+    "lesson_clear": "CLEAR",
+    "lesson_perfect": "PERFECT",
+    "lessonChance": "{chance} ({reached}/{runs})",
+    "lessonTurns": "Turns",
+    "lessonTurnsValue": "{turns} of {count} on average",
+    "lessonGain": "Stat gain",
+    "lessonGainValue": "+{gain} on average (score + {percent}%)",
+    "lessonHint": "Enter the lesson's CLEAR and PERFECT to see how often it reaches them.",
     "useStats": "Usage count",
     "conditionalUseStats": "Conditional usage count",
     "priorityStats": "Priority comparison",
@@ -777,7 +800,8 @@
     "listOnStage": "Show on the stage's page",
     "unlistFromStage": "Hide from the stage's page",
     "listed": "Listed",
-    "listFailed": "Couldn't change where it's shown"
+    "listFailed": "Couldn't change where it's shown",
+    "reachTitle": "Share of runs reaching the target score {target}"
   },
   "SharedRun": {
     "untitled": "Shared run",
@@ -1313,6 +1337,22 @@
     "count": "{count} / {runs}",
     "entityNote": "Used by {runs} of the {total} players in the newest listed runs, counting its + form. Below, where each of them used it last.",
     "stages": "Stages"
+  },
+  "WhatsNew": {
+    "title": "What's new",
+    "intro": "Each day's additions to Gakumas Tools, newest first. Announced cards and P-idols are added when they're announced, so their day can come before they're in the game.",
+    "justAdded": "Just added",
+    "newer": "Newer",
+    "older": "Older",
+    "pageOf": "Page {page} of {pages}",
+    "pages": "Pages",
+    "firstDay": "Everything already in the game when the site's data history begins is under its first day."
+  },
+  "StageLesson": {
+    "clearScore": "CLEAR",
+    "perfectScore": "PERFECT",
+    "bonusPercent": "Parameter bonus (%)",
+    "note": "Enter CLEAR and PERFECT as the lesson shows them (leave PERFECT empty if it shows none); the lesson ends at the last one (seen in game at CLEAR; at PERFECT not yet confirmed). The parameter bonus is the lesson stat's % from the produce screen."
   },
   "SimulatorExtensions": {
     "enableSkillCardOrder": "Specify skill card order and turn order",
