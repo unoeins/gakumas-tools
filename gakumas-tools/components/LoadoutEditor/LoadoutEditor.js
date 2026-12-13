@@ -162,7 +162,7 @@ function LoadoutEditor({ config, idolId, mode }) {
               indications={pItemIndications}
               stage={stage}
               size="medium"
-              produceExam={stage.type == "produceExam"}
+              produceExam={stage.type == "produceExam" || stage.type == "exam"}
             />
           </div>
           <span className={styles.stageTag}>

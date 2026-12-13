@@ -16,8 +16,13 @@ All notable changes to the contest simulator will be documented in this file.
 
 
 
+## 2026-12-11
+
+- Cheers now show for every listed exam: the 初 レギュラー 最終試験 exams of 十王星南, 倉本千奈, 紫雲清夏 and 篠澤広 listed none though their cheers counted. Cheers can now give 全力値, 好調, 絶好調, 集中 and やる気, and hold the conditions 全力になった回数, 好調状態, 好調のターン, 集中 and 元気
+
 ## 2026-12-08
 
+- Shared lesson runs show the lesson readout (CLEAR, PERFECT, turns and parameter gain) on their share page
 - Add Lesson to the Produce exam tab: enter the lesson's turns, CLEAR and PERFECT and your parameter bonus to see how often runs reach each line, the turns they take (the lesson ends at its last line) and the parameter gained (score + score × bonus %, rounded down)
 - Add Target score under the results: enter a score (a lesson's Perfect line, an exam's pass line, a rank border) to see how many runs reach it; it is remembered per stage
 - Update shirube temari

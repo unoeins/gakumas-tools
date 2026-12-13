@@ -34,6 +34,7 @@ import Alert from "@/components/Alert";
 import Button from "@/components/Button";
 import ButtonGroup from "@/components/ButtonGroup";
 import IdolRoadDataNotice from "@/components/IdolRoadDataNotice";
+import IdolRoadStageLines from "@/components/IdolRoadStageLines";
 import Input from "@/components/Input";
 import LoadoutEditor from "@/components/LoadoutEditor";
 import LoadoutSummary from "@/components/LoadoutHistory/LoadoutSummary";
@@ -367,7 +368,10 @@ export default function ContestPlayer() {
     <div id="simulator_loadout" className={styles.loadoutEditor}>
       <div className={styles.configurator}>
         {stage.preview && <Alert>{t("previewNote")}</Alert>}
-        <StageSelect />
+        <div className={styles.stageRow}>
+          <StageSelect />
+          <IdolRoadStageLines stage={stage} pIdolId={config.idol.pIdolId} />
+        </div>
         <IdolRoadDataNotice stage={stage} pIdolId={config.idol.pIdolId} />
         {stage.type == "produceExam" && (
           <>
@@ -380,20 +384,10 @@ export default function ContestPlayer() {
             <StageStartStamina />
           </>
         )}
-        {stage.type !== "contest" ? (
-          <>
-            <Alert>{t("enterPercents")}</Alert>
-            {stage.type === "exam" && (
-              <div className={styles.subLinks}>
-                <a
-                  href="https://forms.gle/Z8A6ML1kcWPwj8fS8"
-                  target="_blank"
-                >
-                  {t2("requestForData")}
-                </a>
-              </div>
-            )}
-          </>
+        {stage.lesson ? (
+          <Alert>{t("lessonParams")}</Alert>
+        ) : stage.type !== "contest" ? (
+          <p className={styles.percentHint}>{t("enterPercents")}</p>
         ) : (
           <div className={styles.percentRow}>
             <ButtonGroup

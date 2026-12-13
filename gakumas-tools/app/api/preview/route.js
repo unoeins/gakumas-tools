@@ -1,4 +1,6 @@
 import { IdolConfig } from "gakumas-engine";
+import { getStage } from "gakumas-loadout";
+import { getTranslations } from "next-intl/server";
 import gkImg from "gakumas-images";
 import { Stages } from "gakumas-data";
 import Preview from "@/components/Preview";
@@ -15,10 +17,47 @@ import {
   PREVIEW_RETRY_CACHE_CONTROL,
   renderImage,
 } from "@/utils/og";
+import { routing } from "@/i18n/routing";
+import { connect } from "@/utils/mongodb";
+import { loadTextFonts } from "@/utils/ogTextFont";
+import { getSharedRun } from "@/utils/sharedRuns";
+import { formatStageNameText } from "@/utils/stages";
 import { createPngCache, fetchAsPng } from "@/utils/pngCache";
 import { previewLoadoutFromSearchParams } from "@/utils/previewLoadout";
 
 const cachedPng = createPngCache(500);
+
+// The stage and parameters only when the link names them; otherwise the
+// loadout's defaults would show a stage nobody chose.
+async function sharedStage(searchParams, loadout, locale) {
+  const linked = searchParams.has("loadout");
+  const stage =
+    (linked || searchParams.has("stage")) &&
+    loadout.stageId != null &&
+    getStage(loadout.stageId, loadout.customStage);
+  const t = stage && (await getTranslations({ locale, namespace: "StageSummary" }));
+  return {
+    stageName: stage ? formatStageNameText(stage, t) : null,
+    params:
+      linked || searchParams.has("params") ? loadout.params : null,
+    isExam: stage?.type === "exam",
+  };
+}
+
+// A shared run's mean as the server simulated it, read by the run's id so a
+// link can't name its own score. Null when there's none or the read fails.
+async function sharedRunMean(id) {
+  if (!id) return { mean: null, failed: false };
+  try {
+    const { db } = await connect();
+    const run = await getSharedRun(db, id);
+    const mean = run?.stats?.mean;
+    return { mean: Number.isFinite(mean) ? mean : null, failed: false };
+  } catch (error) {
+    console.error("preview: shared run read failed", error);
+    return { mean: null, failed: true };
+  }
+}
 
 export async function GET(request) {
   const url = new URL(request.url);
@@ -30,10 +69,31 @@ export async function GET(request) {
 
   const stage = Stages.getById(stageId);
   const isEmpty = skillCardIdGroups.every((g) => g.every((c) => c == 0));
+  const requested = url.searchParams.get("locale");
+  const locale = routing.locales.includes(requested)
+    ? requested
+    : routing.defaultLocale;
+  const [{ stageName, params, isExam }, run] = await Promise.all([
+    sharedStage(url.searchParams, loadout, locale),
+    sharedRunMean(url.searchParams.get("run")),
+  ]);
+  const score =
+    stageName && run.mean != null
+      ? {
+          label: (await getTranslations({ locale, namespace: "SharedRun" }))(
+            "mean",
+          ),
+          value: Math.round(run.mean).toLocaleString(locale),
+        }
+      : null;
 
-  const isExam = stage?.type === "exam";
   const groupCount = Math.min(isExam ? Math.ceil(skillCardIdGroups[0].length / 6) : skillCardIdGroups.length, MAX_GROUPS);
-  const layout = previewLayout(groupCount, isEmpty, isExam);
+  const layout = previewLayout(
+    groupCount,
+    isEmpty,
+    !!stageName,
+    isExam,
+  );
   const iconSize = Math.ceil(CARD_SIZE * layout.scale);
 
   const icons = collectIcons(loadout, url.origin, isExam, {
@@ -51,7 +111,16 @@ export async function GET(request) {
   );
   const imageMap = Object.fromEntries(entries.filter(([, v]) => v));
   const anyFailed = entries.length > Object.keys(imageMap).length;
-  const fonts = await loadFonts();
+  // The bundled CJK fonts are subsets of the site's titles, so a stage name's
+  // glyphs come from loadTextFonts; without them it's tried again in a minute.
+  const [fonts, textFonts] = await Promise.all([
+    loadFonts(stageName ? locale : undefined),
+    stageName ? loadTextFonts(stageName + (score?.label ?? ""), locale) : [],
+  ]);
+  const missingGlyphs =
+    !!stageName &&
+    /[^\u0000-\u024f]/.test(stageName + (score?.label ?? "")) &&
+    !textFonts.length;
 
   return renderImage(
     (
@@ -65,13 +134,16 @@ export async function GET(request) {
         isEmpty={isEmpty}
         imageMap={imageMap}
         layout={layout}
+        stageName={stageName}
+        params={params}
+        score={score}
       />
     ),
     {
       ...OG_SIZE,
-      fonts,
+      fonts: [...fonts, ...textFonts],
       headers: {
-        "Cache-Control": anyFailed
+        "Cache-Control": anyFailed || missingGlyphs || run.failed
           ? PREVIEW_RETRY_CACHE_CONTROL
           : PREVIEW_CACHE_CONTROL,
       },

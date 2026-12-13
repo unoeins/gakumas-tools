@@ -476,7 +476,8 @@
     "selectScreenshots": "스크린샷 선택",
     "dropHint": "탭하여 선택하거나 스크린샷을 여기에 드롭하세요",
     "covered": "메뉴 바에 가려진 스킬 카드는 비워 두었습니다. 직접 선택해 주세요:",
-    "coveredSlots": "{name}: {slots}번째 카드"
+    "coveredSlots": "{name}: {slots}번째 카드",
+    "guessed": "스크린샷으로는 커스터마이즈를 구별할 수 없는 스킬 카드가 있어 추측으로 불러왔습니다. 확인해 주세요:"
   },
   "Simulator": {
     "supportBonus": "서포트 보너스 %",
@@ -484,7 +485,7 @@
     "previewNote": "※ 스테이지 프리뷰는 발표된 P아이템과 심사 기준에만 기반합니다. 턴 타입은 아직 알려지지 않았습니다.",
     "sharedNote": "공유된 편성입니다. {simulate} 버튼을 눌러 점수를 확인하세요.",
     "idolRoadMissingData": "{missing, select, idolRow {시뮬레이터에 아직 이 스테이지의 이 아이돌 심사 기준과 턴 수가 없어서 점수가 게임과 다를 수 있습니다.} other {시뮬레이터에 아직 이 스테이지의 추천 효과 「{effect, select, goodConditionTurns {호조} concentration {집중} goodImpressionTurns {호인상} motivation {의욕} strength {강기} fullPower {전력} other {이 P아이돌}}」 응원 효과(応援効果)가 없어서 점수가 게임보다 낮게 나옵니다.}}",
-    "enterPercents": "계산식이 밝혀지지 않았으므로 스코어 보너스 %를 직접 입력해 주세요.",
+    "enterPercents": "스코어 보너스 %를 입력 (계산식 미해명)",
     "linkContestNote": "링크 콘테스트의 행동은 정확하게 재현되지 않을 수 있습니다. 아이돌 간 P아이템과 스킬 카드들의 중복 제거는 아직 구현되지 않았습니다. 직접 중복을 제거하고 기본 카드를 추가해 주세요.",
     "custom": "커스텀",
     "simulate": "실행",
@@ -512,7 +513,7 @@
     "linkContest": "링크 콘테스트",
     "event": "이벤트",
     "exam": "시험",
-    "idolRoad": "아이돌로드",
+    "idolRoad": "아이돌 로드",
     "produceExam": "프로듀스 시험",
     "idolRoadNone": "이 아이돌의 길 스테이지는 아직 없습니다.",
     "custom": "커스텀"
@@ -520,7 +521,7 @@
   "StageSummary": {
     "contestStageName": "시즌 {season} - 스테이지 {stage}",
     "eventStageName": "{name} - 스테이지 {stage} - 라운드 {round}",
-    "idolRoadStageName": "아이돌로드 {name}",
+    "idolRoadStageName": "아이돌 로드 {name}",
     "custom": "커스텀",
     "activeSeason": "현재 시즌",
     "otherExam": "기타 시험",
@@ -559,16 +560,30 @@
     "scoreBuff": "점수 상승량 증가",
     "goodImpression": "호인상 (호인상 ○ 이상일 때)",
     "score": "점수",
+    "fullPower": "전력치",
+    "goodCondition": "호조 (턴)",
+    "perfectCondition": "절호조 (턴)",
+    "concentration": "집중",
+    "motivation": "의욕",
     "condLabel": "응원 {index}: 조건",
-    "condMinLabel": "응원 {index}: 필요 횟수",
-    "always": "조건 없음",
-    "preservationTimes": "온존 횟수",
-    "strengthTimes": "강기 횟수",
-    "strength": "강기일 때",
+    "condMinLabel": "응원 {index}: 필요한 값",
     "condMinUnit": "회 이상일 때",
+    "condMinUnitTurns": "턴 이상일 때",
+    "condMinUnitValue": "이상일 때",
     "remove": "응원 {index} 삭제",
     "add": "응원 추가",
-    "reset": "시험의 응원으로 되돌리기"
+    "reset": "시험의 응원으로 되돌리기",
+    "cond": {
+      "always": "조건 없음",
+      "preservationTimes": "온존 횟수",
+      "strengthTimes": "강기 횟수",
+      "strength": "강기일 때",
+      "fullPowerTimes": "전력 횟수",
+      "goodCondition": "호조일 때",
+      "goodConditionTurns": "호조",
+      "concentration": "집중",
+      "genki": "원기"
+    }
   },
   "StagePDrinks": {
     "label": "P드링크",
@@ -630,7 +645,6 @@
     "share": "공유",
     "openLoadouts": "편성",
     "import": "가져오기",
-    "copyFailed": "URL을 복사하지 못했습니다",
     "explore": "탐색",
     "readLoadoutFromUrl": "URL 로드",
     "invalidUrl": "유효하지 않은 URL입니다.",
@@ -668,7 +682,12 @@
     "addFromMemories": "저장한 메모리의 카드 추가",
     "removeAll": "모두 삭제",
     "addPlanCards": "플랜의 SSR·SR 카드 모두 추가",
-    "planHint": "플랜의 SSR·SR 카드와 P아이템을 모두 강화된 상태, 커스텀 없이 추가했습니다. 가지고 있지 않은 것도 포함됩니다."
+    "planHint": "플랜의 SSR·SR 카드와 P아이템을 모두 강화된 상태, 커스텀 없이 추가했습니다. 가지고 있지 않은 것도 포함됩니다.",
+    "compose": "메모리 합성 (メモリー合成)",
+    "composeHint": "합성할 메모리(合成先)를 고르면, 그 메모리의 스킬 카드 1장을 후보(候補) 1장과 바꾸는 모든 경우를 시험합니다. 다른 메모리와 P아이템은 잠깁니다. 커스텀한 스킬 카드는 바꿀 수 없고, 재료 메모리의 커스텀한 스킬 카드는 후보가 되지 않습니다. 고른 메모리를 다시 탭하면 원래대로 돌아갑니다.",
+    "composeTarget": "합성할 메모리",
+    "composeMemory": "메모리 {number}",
+    "composeCandidateHint": "재료로 쓸 메모리의 스킬 카드를 커스텀 없이 추가하세요."
   },
   "SimulatorLoadoutImporterModal": {
     "title": "스크린샷에서 편성 불러오기",
@@ -684,7 +703,8 @@
     "matchingStages": "일치하는 스테이지",
     "pickStage": "가장 잘 맞는 스테이지를 선택했습니다. 다르면 다시 선택하세요.",
     "noStage": "스크린샷의 타입 배율과 일치하는 스테이지가 없어 스테이지와 서포트 보너스는 변경하지 않았습니다.",
-    "noIdolRoadStage": "이 아이돌의 아이돌 로드 STAGE{stage}는 아직 시뮬레이터에 없어 스테이지는 변경하지 않았습니다. 불러온 파라미터는 화면의 % 값으로, 아이돌 로드 스테이지에만 맞습니다."
+    "noIdolRoadStage": "이 아이돌의 아이돌 로드 STAGE{stage}는 아직 시뮬레이터에 없어 스테이지는 변경하지 않았습니다. 불러온 파라미터는 화면의 % 값으로, 아이돌 로드 스테이지에만 맞습니다.",
+    "guessedCustomizations": "스크린샷으로는 커스터마이즈를 구별할 수 없는 스킬 카드가 있어 추측으로 불러왔습니다. 편성에서 확인해 주세요: {cards}"
   },
   "ShareModal": {
     "title": "공유",
@@ -1221,20 +1241,23 @@
     "metaDescription": "{name} ({type}): 심사 기준 Vo {vocal}% Da {dance}% Vi {visual}%, {turns}턴. 시뮬레이터에서 열거나 다른 플레이어의 공유 런과 비교하세요.",
     "topRuns": "상위 공유 런",
     "topRunsPerPIdol": "P아이돌별 상위 공유된 런",
-    "perPIdolNote": "Idol Road는 P아이돌별로 순위가 매겨지므로 P아이돌마다 따로 표시합니다.",
     "seeBoard": "이 P아이돌의 런 모두 보기",
     "noRuns": "이 스테이지에 공유된 런이 아직 없습니다. 시뮬레이터에서 열고 당신의 런을 공유해 보세요.",
     "rehearsalGap": "최근 {days}일 동안 {sources}명의 플레이어가 공유한 리허설 {count}건. 시뮬레이터 평균과 실제 게임의 차이(중앙값): {gap}",
     "stageTexts": "응원・트러블",
-    "stageTextsNote": "추천 효과별 효과를 게임 내 표기 그대로 실었습니다.",
     "recommendedEffect": "추천 효과: {effect, select, goodConditionTurns {호조} concentration {집중} goodImpressionTurns {호인상} motivation {의욕} strength {강기} fullPower {전력} other {{effect}}}",
     "turnN": "{n}턴째",
     "support": "응원",
     "trouble": "트러블",
     "pItem": "P아이템",
-    "mostUsed": "공유된 런에서 많이 쓰인 것"
+    "stagePItem": "스테이지 P아이템",
+    "mostUsed": "공유된 런에서 많이 쓰인 것",
+    "examNote": "턴 순서와 응원은 프로듀스마다 달라집니다. 여기 있는 것은 이 시험을 기록했을 때의 것입니다. 시뮬레이터에서 자신의 시험에 표시된 응원을 입력할 수 있습니다.",
+    "examNoCheers": "이 시험을 기록했을 때는 응원이 없었습니다.",
+    "examMetaDescription": "{name}({type}): {turns}턴, Vo {vocal} Da {dance} Vi {visual}, 턴별 응원. 시뮬레이터에서 열 수 있습니다."
   },
   "IdolRoadStageLines": {
+    "contestTitle": "이 스테이지의 P아이템",
     "title": "이 P아이돌의 응원・트러블 ({effect, select, goodConditionTurns {호조} concentration {집중} goodImpressionTurns {호인상} motivation {의욕} strength {강기} fullPower {전력} other {{effect}}})",
     "turnN": "{n}턴째",
     "support": "응원",
@@ -1352,7 +1375,7 @@
     "clearScore": "CLEAR",
     "perfectScore": "PERFECT",
     "bonusPercent": "파라미터 보너스(%)",
-    "note": "레슨 화면대로 CLEAR와 PERFECT를 입력하세요(PERFECT가 없으면 비워 두세요). 마지막 목표에 도달하면 레슨이 끝납니다(CLEAR는 게임에서 확인, PERFECT는 미확인). 파라미터 보너스는 프로듀스 화면의 해당 파라미터 %입니다."
+    "note": "레슨 화면대로 CLEAR와 PERFECT를 입력하세요(PERFECT가 없으면 비워 두세요). 마지막 목표에 도달하면 턴이 남아 있어도 레슨이 끝납니다. 파라미터 보너스는 프로듀스 화면의 해당 파라미터 %입니다."
   },
   "SimulatorExtensions": {
     "enableSkillCardOrder": "Specify skill card order and turn order",

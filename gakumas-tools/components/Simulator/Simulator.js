@@ -57,6 +57,7 @@ import {
 import c from "@/utils/classNames";
 import { countMonthly, countUse } from "@/utils/countUse";
 import { simulatorStageEvent } from "@/utils/featureUse";
+import { lessonResult } from "@/utils/lessonResult";
 import { createProgressStore } from "@/utils/progressStore";
 import { FROM_DEX, reportShareUse } from "@/utils/shareUse";
 import useSimulatorShare from "@/components/ShareModal/useSimulatorShare";
@@ -149,7 +150,8 @@ export default function Simulator() {
     () =>
       searchParams?.get("from") != FROM_DEX &&
       !isSignInReturn(searchParams) &&
-      (searchParams?.get("cards") || searchParams?.getAll("loadout").some(Boolean))
+      (searchParams?.get("cards") ||
+        searchParams?.getAll("loadout").some(Boolean))
         ? searchParams.toString()
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -280,6 +282,9 @@ export default function Simulator() {
         loadout: input.loadout,
         loadouts: input.loadouts,
         scores: result.scores,
+        lesson: input.lesson
+          ? lessonResult(result.scores, result.scoreStats, input.lesson)
+          : null,
       });
       setSimulatorData({
         bucketedScores,
@@ -315,6 +320,7 @@ export default function Simulator() {
 
   function failSimulation(err) {
     console.error(err);
+    countUse("simulationFailed");
     setSimulatorData(null);
     setSimError(t("simulationFailed"));
   }
@@ -478,9 +484,11 @@ export default function Simulator() {
     <div id="simulator_loadout" className={styles.loadoutEditor}>
       <div className={styles.configurator}>
         {stage.preview && <Alert>{t("previewNote")}</Alert>}
-        <StageSelect />
+        <div className={styles.stageRow}>
+          <StageSelect />
+          <IdolRoadStageLines stage={stage} pIdolId={config.idol.pIdolId} />
+        </div>
         <IdolRoadDataNotice stage={stage} pIdolId={config.idol.pIdolId} />
-        <IdolRoadStageLines stage={stage} pIdolId={config.idol.pIdolId} />
         {stage.type == "produceExam" && (
           <>
             <TurnOrder />
@@ -501,7 +509,7 @@ export default function Simulator() {
         {stage.lesson ? (
           <Alert>{t("lessonParams")}</Alert>
         ) : stage.type !== "contest" ? (
-          <Alert>{t("enterPercents")}</Alert>
+          <p className={styles.percentHint}>{t("enterPercents")}</p>
         ) : (
           <div className={styles.percentRow}>
             <ButtonGroup
@@ -662,12 +670,6 @@ export default function Simulator() {
                 : null
             }
           />
-          <a
-            href="https://github.com/gakumas-tools/gakumas-tools/blob/master/gakumas-tools/simulator/CHANGELOG.md"
-            target="_blank"
-          >
-            {process.env.SIMULATOR_UPDATED}
-          </a>
         </div>
       </div>
 
@@ -729,6 +731,15 @@ export default function Simulator() {
             }
           />
         </div> */}
+
+        <a
+          className={styles.updated}
+          href="https://github.com/gakumas-tools/gakumas-tools/blob/master/gakumas-tools/simulator/CHANGELOG.md"
+          target="_blank"
+          data-export-hide="true"
+        >
+          {t("lastUpdated")}: {process.env.SIMULATOR_UPDATED}
+        </a>
       </div>
     </div>
   );

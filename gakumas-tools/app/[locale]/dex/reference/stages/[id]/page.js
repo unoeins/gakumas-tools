@@ -1,4 +1,4 @@
-import { IdolRoad } from "gakumas-data";
+import { IdolRoad, Stages } from "gakumas-data";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { FaChevronLeft } from "react-icons/fa6";
@@ -7,7 +7,11 @@ import Image from "@/components/Image";
 import SharedRunsList from "@/components/SharedRunsList";
 import StageUsage from "@/components/StageUsage";
 import { Link } from "@/i18n/routing";
-import { generateMetadataForStage } from "@/utils/metadata";
+import { getReferenceExam } from "@/utils/examReference";
+import {
+  generateMetadataForExam,
+  generateMetadataForStage,
+} from "@/utils/metadata";
 import { connect } from "@/utils/mongodb";
 import { withOpeners } from "@/utils/shareOpens";
 import { FROM_DEX } from "@/utils/shareUse";
@@ -30,6 +34,7 @@ import { tallyStageUsage } from "@/utils/stageUsage";
 import { formatStageName } from "@/utils/stages";
 import CriteriaBar from "../CriteriaBar";
 import styles from "../page.module.scss";
+import ExamView from "./ExamView";
 
 const PARAMS = ["vocal", "dance", "visual"];
 // How many of the stage's best shared runs its page shows.
@@ -132,6 +137,8 @@ const percent = (v) => `${Math.round((Number(v) || 0) * 1000) / 10}%`;
 
 export async function generateMetadata({ params }) {
   const { locale, id } = await params;
+  const exam = getReferenceExam(id);
+  if (exam) return await generateMetadataForExam(exam, locale);
   const stage = getReferenceStage(id);
   if (!stage) notFound();
   return await generateMetadataForStage(stage, locale);
@@ -140,6 +147,9 @@ export async function generateMetadata({ params }) {
 export default async function StagePage({ params }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
+
+  const exam = getReferenceExam(id);
+  if (exam) return <ExamView exam={exam} locale={locale} />;
 
   const stage = getReferenceStage(id);
   if (!stage) notFound();
@@ -158,6 +168,9 @@ export default async function StagePage({ params }) {
   ]);
   // The 応援/トラブル lines stay in the game's own wording in every locale.
   const stageTexts = idolRoad ? IdolRoad.getStageTexts(Number(stage.id)) : [];
+  // A contest stage's P-item, as the game shows it, when it was read.
+  const contestTexts =
+    stage.type == "contest" ? Stages.getTexts(Number(stage.id)) : [];
 
   return (
     <article className={styles.page}>
@@ -239,7 +252,6 @@ export default async function StagePage({ params }) {
       {stageTexts.length > 0 && (
         <section className={styles.section}>
           <h2>{t("stageTexts")}</h2>
-          <p className={styles.note}>{t("stageTextsNote")}</p>
           {stageTexts.map(({ recommendedEffect, lines }) => (
             <div key={recommendedEffect} className={styles.branch}>
               <h3>
@@ -278,6 +290,24 @@ export default async function StagePage({ params }) {
         </section>
       )}
 
+      {contestTexts.length > 0 && (
+        <section className={styles.section}>
+          <h2>{t("stagePItem")}</h2>
+          <ul className={`${styles.list} ${styles.effectLines}`}>
+            {contestTexts.map((line, i) => (
+              <li key={i} className={styles.effectLine}>
+                <span lang="ja" className={styles.effectText}>
+                  <strong>{line.text.split("\n")[0]}</strong>
+                  <span className={styles.pItemText}>
+                    {line.text.split("\n").slice(1).join("\n")}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className={styles.links}>
         <Button
           style="primary"
@@ -299,9 +329,6 @@ export default async function StagePage({ params }) {
 
       <section className={styles.section}>
         <h2>{idolRoad ? t("topRunsPerPIdol") : t("topRuns")}</h2>
-        {idolRoad && runs.length > 0 && (
-          <p className={styles.note}>{t("perPIdolNote")}</p>
-        )}
         {!runs.length ? (
           <p className={styles.note}>{t("noRuns")}</p>
         ) : idolRoad ? (
