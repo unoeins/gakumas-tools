@@ -540,7 +540,7 @@ id,name,rarity,upgraded,plan,mode,sourceType,pIdolId,welfare,effects
 630,羽ロボ（黄）,SSR,FALSE,logic,stage,produce,,FALSE,"at:startOfStage { goodImpressionTurns+=6; motivation+=6; limit:1 }"
 635,羽もじゃ（黄）,SSR,FALSE,logic,stage,produce,,FALSE,"at:startOfStage { goodImpressionTurns+=6; motivation+=6; limit:1 }"
 695,羽もじゃ（黄）,SSR,FALSE,anomaly,stage,produce,,FALSE,"at:startOfStage { target:all { g.score+=12 }; limit:1 }"
-706,零れ落ちるメロディ,SSR,FALSE,logic,stage,pIdol,171,FALSE,at:cardUsed[active] { moveRandomToHand[active & (deck | discarded)](2); cardUsesRemaining+=1; genki+=2; limit:1 }
+706,零れ落ちるメロディ,SSR,FALSE,logic,stage,pIdol,171,FALSE,at:cardUsed[active] { moveRandomToHand[active & (deck | discarded)](2); cardUsesRemaining+=1; fixedStamina-=1; limit:1 }
 707,零れ落ちるメロディ+,SSR,TRUE,logic,stage,pIdol,171,FALSE,at:cardUsed[active] { moveRandomToHand[active & (deck | discarded)](2); cardUsesRemaining+=1; genki+=2; limit:1 }
 708,ぴったり手土産,SSR,FALSE,logic,produce,support,,FALSE,
 709,じっくり材料調達,SR,FALSE,logic,produce,support,,FALSE,
