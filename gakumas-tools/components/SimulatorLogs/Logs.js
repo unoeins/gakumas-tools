@@ -14,6 +14,7 @@ const BUFF_LOG_TYPES = {
   setScoreBuff: "scoreBuff",
   setScoreDebuff: "scoreDebuff",
   setGoodImpressionTurnsBuff: "goodImpressionTurnsBuff",
+  setGoodImpressionTurnsAdditionBuff: "goodImpressionTurnsAdditionBuff",
   setGoodImpressionTurnsEffectBuff: "goodImpressionTurnsEffectBuff",
   setGoodImpressionTurnsTimesBuff: "goodImpressionTurnsTimesBuff",
   setMotivationBuff: "motivationBuff",
@@ -27,6 +28,7 @@ const BUFF_LOG_TYPES = {
   setEnthusiasmBuff: "enthusiasmBuff",
   setEnthusiasmBonus: "enthusiasmBonus",
   setFullPowerChargeBuff: "fullPowerChargeBuff",
+  setFullPowerChargeAdditionBuff: "fullPowerChargeAdditionBuff",
   setFullPowerEffectBuff: "fullPowerEffectBuff",
   setStrengthEffectBuff: "strengthEffectBuff",
   setHandDecrease: "handDecrease",
@@ -36,10 +38,12 @@ const BUFF_LOG_TYPES = {
 const FLAT_BUFF_LOG_TYPES = new Set([
   "setEnthusiasm",
   "setEnthusiasmBonus",
+  "setGoodImpressionTurnsAdditionBuff",
   "setGoodImpressionTurnsTimesBuff",
   "setGoodConditionTurnsAdditionBuff",
   "setConcentrationAdditionBuff",
   "setMotivationAdditionBuff",
+  "setFullPowerChargeAdditionBuff",
   "setHandDecrease",
   "extendEnthusiasmTurns",
 ]);

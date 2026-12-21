@@ -227,27 +227,34 @@ export function resolveScore(state, score, growth, rhsNode, getTurnMultiplier) {
 }
 
 export function resolveGoodImpressionTurns(state, goodImpressionTurns) {
-  // Apply good impression turns buffs
-  goodImpressionTurns *= state[S.goodImpressionTurnsBuffs].reduce(
-    (acc, cur) => acc + cur.amount,
-    1,
-  );
-
+  if (goodImpressionTurns > 0) {
+    // Apply good impression turns addition buffs
+    goodImpressionTurns += state[S.goodImpressionTurnsAdditionBuffs].reduce(
+      (acc, cur) => acc + cur.amount,
+      0,
+    );
+    // Apply good impression turns buffs
+    goodImpressionTurns *= state[S.goodImpressionTurnsBuffs].reduce(
+      (acc, cur) => acc + cur.amount,
+      1,
+    );
+  }
   state[S.goodImpressionTurns] += goodImpressionTurns;
 }
 
 export function resolveMotivation(state, motivation) {
-  // Apply motivation addition buffs
-  motivation += state[S.motivationAdditionBuffs].reduce(
-    (acc, cur) => acc + cur.amount,
-    0,
-  );
-  // Apply motivation buffs
-  motivation *= state[S.motivationBuffs].reduce(
-    (acc, cur) => acc + cur.amount,
-    1,
-  );
-
+  if (motivation > 0) {
+    // Apply motivation addition buffs
+    motivation += state[S.motivationAdditionBuffs].reduce(
+      (acc, cur) => acc + cur.amount,
+      0,
+    );
+    // Apply motivation buffs
+    motivation *= state[S.motivationBuffs].reduce(
+      (acc, cur) => acc + cur.amount,
+      1,
+    );
+  }
   state[S.motivation] += motivation;
 }
 
@@ -261,39 +268,43 @@ function metamorphosisAddition(state, amount) {
 }
 
 export function resolveGoodConditionTurns(state, goodConditionTurns) {
-  goodConditionTurns += metamorphosisAddition(state, goodConditionTurns);
-  // Apply good condition turns addition buffs
-  goodConditionTurns += state[S.goodConditionTurnsAdditionBuffs].reduce(
-    (acc, cur) => acc + cur.amount,
-    0,
-  );
-  // Apply good condition turns buffs
-  goodConditionTurns *= state[S.goodConditionTurnsBuffs].reduce(
-    (acc, cur) => acc + cur.amount,
-    1,
-  );
-
+  if (goodConditionTurns > 0) {
+    goodConditionTurns += metamorphosisAddition(state, goodConditionTurns);
+    // Apply good condition turns addition buffs
+    goodConditionTurns += state[S.goodConditionTurnsAdditionBuffs].reduce(
+      (acc, cur) => acc + cur.amount,
+      0,
+    );
+    // Apply good condition turns buffs
+    goodConditionTurns *= state[S.goodConditionTurnsBuffs].reduce(
+      (acc, cur) => acc + cur.amount,
+      1,
+    );
+  }
   state[S.goodConditionTurns] += goodConditionTurns;
 }
 
 export function resolveConcentration(state, concentration) {
-  concentration += metamorphosisAddition(state, concentration);
-  // Apply concentration addition buffs
-  concentration += state[S.concentrationAdditionBuffs].reduce(
-    (acc, cur) => acc + cur.amount,
-    0,
-  );
-  // Apply concentration buffs
-  concentration *= state[S.concentrationBuffs].reduce(
-    (acc, cur) => acc + cur.amount,
-    1,
-  );
-
+  if (concentration > 0) {
+    concentration += metamorphosisAddition(state, concentration);
+    // Apply concentration addition buffs
+    concentration += state[S.concentrationAdditionBuffs].reduce(
+      (acc, cur) => acc + cur.amount,
+      0,
+    );
+    // Apply concentration buffs
+    concentration *= state[S.concentrationBuffs].reduce(
+      (acc, cur) => acc + cur.amount,
+      1,
+    );
+  }
   state[S.concentration] += concentration;
 }
 
 export function resolvePerfectConditionTurns(state, perfectConditionTurns) {
-  perfectConditionTurns += metamorphosisAddition(state, perfectConditionTurns);
+  if (perfectConditionTurns > 0) {
+    perfectConditionTurns += metamorphosisAddition(state, perfectConditionTurns);
+  }
   state[S.perfectConditionTurns] += perfectConditionTurns;
 }
 
@@ -373,6 +384,11 @@ export function resolveEnthusiasm(state, enthusiasm, engine) {
 
 export function resolveFullPowerCharge(state, fullPowerCharge) {
   if (fullPowerCharge > 0) {
+    // Apply full power charge addition buffs
+    fullPowerCharge += state[S.fullPowerChargeAdditionBuffs].reduce(
+      (acc, cur) => acc + cur.amount,
+      0,
+    );
     // Apply full power charge buffs
     fullPowerCharge *= state[S.fullPowerChargeBuffs].reduce(
       (acc, cur) => acc + cur.amount,

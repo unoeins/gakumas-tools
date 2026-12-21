@@ -52,6 +52,7 @@ function mergePatch(original, delta) {
 
 const ACTION_EFFECT_NAMES = {
   setGoodImpressionTurnsBuff: "goodImpressionTurns",
+  setGoodImpressionTurnsAdditionBuff: "goodImpressionTurns",
   setGoodImpressionTurnsEffectBuff: "goodImpressionTurns",
   setGoodImpressionTurnsTimesBuff: "goodImpressionTurns",
   setMotivationBuff: "motivation",
@@ -64,6 +65,7 @@ const ACTION_EFFECT_NAMES = {
   setEnthusiasmBuff: "preservation",
   setEnthusiasmBonus: "preservation",
   setFullPowerChargeBuff: "fullPowerCharge",
+  setFullPowerChargeAdditionBuff: "fullPowerCharge",
   setFullPowerEffectBuff: "fullPowerCharge",
   setStrengthEffectBuff: "strength",
 };
@@ -1097,7 +1099,7 @@ export default class CardManager extends EngineComponent {
     if (this.getConfig(state).simulator.enableSelectRandomCards &&
         !state[S.nullifySelect]) {
       const isRawId = ask == "pickRandomNewCard";
-      return this.engine.strategy.pickRandomCard(state, cards, isRawId);
+      return this.engine.strategy.pickRandomCardIndex(state, cards, isRawId);
     }
     return Math.floor(getRand() * cards.length);
   }

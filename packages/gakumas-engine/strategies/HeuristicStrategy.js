@@ -625,6 +625,11 @@ export default class HeuristicStrategy extends BaseStrategy {
         sumBuffWeight(state[S.fullPowerChargeBuffs], turnsRemaining) *
         sc.fullPowerMultiplier;
 
+      // Full power charge addition buffs
+      score +=
+        sumBuffWeight(state[S.fullPowerChargeAdditionBuffs], turnsRemaining) *
+        sc.fullPowerMultiplier;
+
       // Full power effect buffs
       score +=
         sumBuffWeight(state[S.fullPowerEffectBuffs], turnsRemaining) *
@@ -674,6 +679,12 @@ export default class HeuristicStrategy extends BaseStrategy {
     // Good impression turns buffs
     score +=
       sumBuffWeight(state[S.goodImpressionTurnsBuffs], turnsRemaining) *
+      10 *
+      sc.goodImpressionTurnsMultiplier;
+
+    // Good impression turns addition buffs
+    score +=
+      sumBuffWeight(state[S.goodImpressionTurnsAdditionBuffs], turnsRemaining) *
       10 *
       sc.goodImpressionTurnsMultiplier;
 
@@ -886,7 +897,7 @@ export default class HeuristicStrategy extends BaseStrategy {
     return this.pickCardsToHold(state, cards, num, optional);
   }
 
-  pickRandomCard(state, cards, isRawId = false) {
+  pickRandomCardIndex(state, cards, isRawId = false) {
     return Math.floor(getRand(state) * cards.length);
   }
 

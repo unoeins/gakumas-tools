@@ -18,7 +18,7 @@ function StateViewer({ state, idolId, plan }) {
     {name: "perfectConditionTurns", type: "number"},
     {name: "concentration", type: "number"},
     {name: "goodConditionTurnsBuffs", type: "buffs"},
-    {name: "goodConditionTurnsAdditionBuffs", type: "buffs"},
+    {name: "goodConditionTurnsAdditionBuffs", type: "buffs_flat"},
     {name: "concentrationBuffs", type: "buffs"},
     {name: "concentrationAdditionBuffs", type: "buffs_flat"},
     {name: "concentrationEffectBuffs", type: "buffs"},
@@ -29,6 +29,7 @@ function StateViewer({ state, idolId, plan }) {
     {name: "motivation", type: "number"},
     {name: "prideTurns", type: "number"},
     {name: "goodImpressionTurnsBuffs", type: "buffs"},
+    {name: "goodImpressionTurnsAdditionBuffs", type: "buffs_flat"},
     {name: "goodImpressionTurnsEffectBuffs", type: "buffs"},
     {name: "goodImpressionTurnsTimesBuffs", type: "buffs_flat"},
     {name: "motivationBuffs", type: "buffs"},
@@ -39,6 +40,7 @@ function StateViewer({ state, idolId, plan }) {
     {name: "stance", type: "string"},
     {name: "fullPowerCharge", type: "number"},
     {name: "fullPowerChargeBuffs", type: "buffs"},
+    {name: "fullPowerChargeAdditionBuffs", type: "buffs_flat"},
     {name: "fullPowerEffectBuffs", type: "buffs"},
     // {name: "enthusiasm", type: "number"},
     {name: "enthusiasms", type: "buffs_flat"},
@@ -46,6 +48,7 @@ function StateViewer({ state, idolId, plan }) {
     {name: "enthusiasmBuffs", type: "buffs"},
     {name: "strengthEffectBuffs", type: "buffs"},
     {name: "lockStanceTurns", type: "number", style: "debuff"},
+    {name: "lockFullPowerTurns", type: "number", style: "debuff"},
   ];
   
   const EXTRA_FIELDS = [

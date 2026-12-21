@@ -84,8 +84,8 @@ export default class BaseStrategy {
     throw exception;
   }
 
-  pickRandomCard(state, cards, isRawId = false) {
-    throw new Error("pickRandomCard is not implemented!");
+  pickRandomCardIndex(state, cards, isRawId = false) {
+    throw new Error("pickRandomCardIndex is not implemented!");
   }
 
   selectRandomInsertIndex(state, cards) {

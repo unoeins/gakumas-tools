@@ -7,6 +7,7 @@ const BUFFS_MAP = {
   [S.scoreBuffs]: "scoreBuff",
   [S.scoreDebuffs]: "scoreDebuff",
   [S.goodImpressionTurnsBuffs]: "goodImpressionTurnsBuff",
+  [S.goodImpressionTurnsAdditionBuffs]: "goodImpressionTurnsAdditionBuff",
   [S.goodImpressionTurnsEffectBuffs]: "goodImpressionTurnsEffectBuff",
   [S.goodImpressionTurnsTimesBuffs]: "goodImpressionTurnsTimesBuff",
   [S.motivationBuffs]: "motivationBuff",
@@ -20,6 +21,7 @@ const BUFFS_MAP = {
   [S.enthusiasmBuffs]: "enthusiasmBuff",
   [S.enthusiasmBonusBuffs]: "enthusiasmBonus",
   [S.fullPowerChargeBuffs]: "fullPowerChargeBuff",
+  [S.fullPowerChargeAdditionBuffs]: "fullPowerChargeAdditionBuff",
   [S.fullPowerEffectBuffs]: "fullPowerEffectBuff",
   [S.strengthEffectBuffs]: "strengthEffectBuff",
   [S.handDecreases]: "handDecrease",
@@ -29,10 +31,12 @@ const BUFFS_MAP = {
 const FLAT_BUFFS = {
   [S.enthusiasms]: true,
   [S.enthusiasmBonusBuffs]: true,
+  [S.goodImpressionTurnsAdditionBuffs]: true,
   [S.goodImpressionTurnsTimesBuffs]: true,
   [S.goodConditionTurnsAdditionBuffs]: true,
   [S.concentrationAdditionBuffs]: true,
   [S.motivationAdditionBuffs]: true,
+  [S.fullPowerChargeAdditionBuffs]: true,
   [S.handDecreases]: true,
 };
 

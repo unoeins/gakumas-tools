@@ -69,7 +69,7 @@ export default class PlayerStrategy {
     return this.pickCardsInternal("COPY_SELECTION", state, cards, num, optional);
   }
 
-  pickRandomCard(state, cards, isRawId = false) {
+  pickRandomCardIndex(state, cards, isRawId = false) {
     return this.pickCardsInternal("RANDOM_SELECTION", state, cards, 1, false, isRawId)[0];
   }
 

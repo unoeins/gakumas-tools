@@ -12,6 +12,10 @@ const BUFF_TYPES = [
   { action: "setScoreDebuff", field: S.scoreDebuffs },
   { action: "setGoodImpressionTurnsBuff", field: S.goodImpressionTurnsBuffs },
   {
+    action: "setGoodImpressionTurnsAdditionBuff",
+    field: S.goodImpressionTurnsAdditionBuffs,
+  },
+  {
     action: "setGoodImpressionTurnsEffectBuff",
     field: S.goodImpressionTurnsEffectBuffs,
   },
@@ -33,6 +37,7 @@ const BUFF_TYPES = [
   { action: "setEnthusiasmBuff", field: S.enthusiasmBuffs },
   { action: "setEnthusiasmBonus", field: S.enthusiasmBonusBuffs },
   { action: "setFullPowerChargeBuff", field: S.fullPowerChargeBuffs },
+  { action: "setFullPowerChargeAdditionBuff", field: S.fullPowerChargeAdditionBuffs },
   { action: "setFullPowerEffectBuff", field: S.fullPowerEffectBuffs },
   { action: "setStrengthEffectBuff", field: S.strengthEffectBuffs },
   // 手札減少: draw this many fewer cards at the start of each turn it lasts.
@@ -148,6 +153,7 @@ export default class BuffManager extends EngineComponent {
     state[S.scoreBuffs] = [];
     state[S.scoreDebuffs] = [];
     state[S.goodImpressionTurnsBuffs] = [];
+    state[S.goodImpressionTurnsAdditionBuffs] = [];
     state[S.goodImpressionTurnsEffectBuffs] = [];
     state[S.goodImpressionTurnsTimesBuffs] = [];
     state[S.motivationBuffs] = [];
@@ -161,6 +167,7 @@ export default class BuffManager extends EngineComponent {
     state[S.enthusiasmBuffs] = [];
     state[S.enthusiasmBonusBuffs] = [];
     state[S.fullPowerChargeBuffs] = [];
+    state[S.fullPowerChargeAdditionBuffs] = [];
     state[S.fullPowerEffectBuffs] = [];
     state[S.strengthEffectBuffs] = [];
     state[S.handDecreases] = [];
@@ -179,6 +186,7 @@ export default class BuffManager extends EngineComponent {
     // Anomaly
     state[S.stance] = "none";
     state[S.lockStanceTurns] = 0;
+    state[S.lockFullPowerTurns] = 0;
     state[S.fullPowerCharge] = 0;
     state[S.cumulativeFullPowerCharge] = 0;
     // state[S.enthusiasm] = 0;
