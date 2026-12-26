@@ -1,4 +1,4 @@
-import { PItems } from "gakumas-data";
+import { PItems, SkillCards } from "gakumas-data";
 import { DEFAULT_EFFECTS, EFFECT_SOURCES, S } from "../constants";
 import EngineComponent from "./EngineComponent";
 import { isPIdolPItemEffect } from "./BuffManager";
