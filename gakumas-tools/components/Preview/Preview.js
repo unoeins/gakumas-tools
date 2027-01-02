@@ -26,6 +26,7 @@ export default function Preview({
   stageName,
   params,
   score,
+  costLabel,
 }) {
   return stage?.type !== "exam" ? (
     <Page style={styles.page}>
@@ -70,6 +71,7 @@ export default function Preview({
                 idolId={idolId}
                 isEmpty={isEmpty}
                 imageMap={imageMap}
+                costLabel={costLabel}
                 showCost={true}
             />
             ))}

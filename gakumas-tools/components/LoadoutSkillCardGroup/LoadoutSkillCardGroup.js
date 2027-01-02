@@ -45,12 +45,12 @@ function LoadoutSkillCardGroup({
   onInsert,
   onMove,
   onDelete,
+  stage,
 }) {
   const t = useTranslations("LoadoutSkillCardGroup");
   const { status } = useSession();
   const router = useRouter();
   const {
-    stage,
     setMemory,
     replaceSkillCardId,
     swapSkillCardIds,

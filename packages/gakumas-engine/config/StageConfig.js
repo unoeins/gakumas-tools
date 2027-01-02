@@ -25,6 +25,7 @@ export default class StageConfig {
       linkTurnCounts = [],
       turnTypes,
       passScore,
+      scenario,
     } = stage;
     this.id = id;
     this.type = type;
@@ -46,6 +47,9 @@ export default class StageConfig {
     // The score the stage stops and ends at (a produce exam's 合格条件,
     // a lesson's CLEAR or Perfect), or none.
     this.passScore = passScore;
+    // 体力 a turn ended with SKIP restores. TOPS exams restore none: in
+    // game a SKIP at 体力 6 with 眼力 playable left 6 (TOPS run 3, turn 5).
+    this.skipStamina = scenario === "tops" ? 0 : 2;
     this.linkPhaseChangeTurns = this.calculateLinkPhaseChangeTurns();
     if (stage.type === "exam") {
       this.effects = effects.concat(

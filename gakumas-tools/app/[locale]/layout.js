@@ -8,7 +8,10 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import Navbar from "@/components/Navbar";
 import PinnedTools from "@/components/PinnedTools";
 import SiteFooter from "@/components/SiteFooter";
+import SiteVisit from "@/components/SiteVisit";
 import Tooltips from "@/components/Tooltips";
+import TranslateGuard from "@/components/TranslateGuard";
+import TranslatedNotice from "@/components/TranslatedNotice";
 import WebVitals from "@/components/WebVitals";
 import { DataContextProvider } from "@/contexts/DataContext";
 import { LoadoutContextProvider } from "@/contexts/LoadoutContext";
@@ -86,10 +89,11 @@ export default async function RootLayout({ params, children }) {
                                     update={TOOL_SWITCH}
                                     default="none"
                                   >
-                                      <main>
-                                    {children}
-                                    {/* <SiteFooter /> */}
-                                  </main>
+                                    <main>
+                                      <TranslatedNotice />
+                                      {children}
+                                      {/* <SiteFooter /> */}
+                                    </main>
                                   </ViewTransition>
                                 </div>
                                 <Tooltips />
@@ -103,8 +107,10 @@ export default async function RootLayout({ params, children }) {
                 </MemoryCalculatorContextProvider>
               </DataContextProvider>
             </WorkspaceContextProvider>
+            <SiteVisit />
           </NextIntlClientProvider>
         </SessionContextProvider>
+        <TranslateGuard />
         <WebVitals />
       </body>
       <GoogleAnalytics gaId={GA_ID} />

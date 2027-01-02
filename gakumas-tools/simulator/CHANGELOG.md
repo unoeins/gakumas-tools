@@ -16,6 +16,39 @@ All notable changes to the contest simulator will be documented in this file.
 
 
 
+
+## 2027-01-02
+
+- Add kaisou lullaby support P-items
+- Add kaisou lullaby support P-item images
+
+## 2026-12-28
+
+- Update garakuta road Yume: 皆さんを夢中に（輝）+
+
+## 2026-12-27
+
+- Add TOPS センス skill cards, P-items and Pドリンク
+
+## 2026-12-26
+
+- Update garakuta road Kotone
+- Update garakuta road Yume
+
+## 2026-12-21
+
+- Add preview of garakuta road Kotone and Mao
+- Add preview of garakuta road yume
+- Add preview of garakuta road sayaka
+
+## 2026-12-15
+
+- Update kaisou lullaby Misuzu
+
+## 2026-12-14
+
+- Add preview of kaisou lullaby misuzu
+
 ## 2026-12-11
 
 - Cheers now show for every listed exam: the 初 レギュラー 最終試験 exams of 十王星南, 倉本千奈, 紫雲清夏 and 篠澤広 listed none though their cheers counted. Cheers can now give 全力値, 好調, 絶好調, 集中 and やる気, and hold the conditions 全力になった回数, 好調状態, 好調のターン, 集中 and 元気

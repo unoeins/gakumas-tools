@@ -40,7 +40,7 @@
     },
     "tierList": {
       "title": "Tier lists",
-      "description": "Crea tier lists de cartas de habilidad, objetos P, bebidas P o ídolos P"
+      "description": "Crea tier lists de cartas de habilidad, objetos P, bebidas P, ídolos P o cartas de apoyo"
     },
     "memoryCalculator": {
       "title": "Calculadora de memorias",
@@ -210,13 +210,14 @@
       "support-cards": "Cartas de apoyo",
       "stages": "Etapas"
     },
+    "listTitle": "Lista de {category}",
     "tabShort": {
       "skill-cards": "Cartas"
     },
     "categories": {
       "reference": {
         "title": "Referencia",
-        "description": "Filtra y consulta cartas de habilidad, objetos P y bebidas P"
+        "description": "Filtra y consulta cartas de habilidad, objetos P, bebidas P, cartas de apoyo y etapas"
       },
       "collection": {
         "title": "Colección",
@@ -485,6 +486,7 @@
     "supportBonus": "% de bonificación de apoyo",
     "multiplierNote": "※ El multiplicador de puntuación no es preciso con parámetros superiores a 2400.",
     "previewNote": "※ La vista previa de la etapa se basa solo en los objetos P y los criterios anunciados. Aún no se conocen los tipos de turno.",
+    "entityPreviewNote": "※ Aún no confirmado en el juego: {names}. Sus efectos provienen del anuncio y pueden cambiar.",
     "sharedNote": "Alguien compartió esta configuración. Toca {simulate} para ver su puntuación.",
     "idolRoadMissingData": "{missing, select, idolRow {El simulador aún no tiene los criterios ni los turnos de esta etapa para esta idol, así que la puntuación puede diferir del juego.} other {El simulador aún no tiene los efectos de apoyo (応援効果) de esta etapa para P-idols de {effect, select, goodConditionTurns {Buen estado} concentration {Concentración} goodImpressionTurns {Buena impresión} motivation {Motivación} strength {Fuerza} fullPower {Máxima potencia} other {este tipo}}, así que la puntuación será más baja que en el juego.}}",
     "enterPercents": "Introduce el bonus de puntuación en % (fórmula aún desconocida)",
@@ -689,7 +691,7 @@
     "composeHint": "Elige la memoria destino (合成先): el simulador prueba cada cambio de una de sus cartas de habilidad por un candidato (候補). La otra memoria y los P-items quedan bloqueados. Una carta personalizada no se puede cambiar, y una carta personalizada de la memoria material no es candidata. Toca de nuevo la memoria elegida para volver.",
     "composeTarget": "Destino",
     "composeMemory": "Memoria {number}",
-    "composeCandidateHint": "Añade las cartas de habilidad de la memoria que usarás como material, sin personalización."
+    "composeCandidateHint": "Por cada memoria que podrías usar como material, añade la única carta de habilidad que el juego marca como 候補, sin personalización."
   },
   "SimulatorLoadoutImporterModal": {
     "title": "Importar formación desde captura",
@@ -823,7 +825,8 @@
     "unlistFromStage": "Ocultar de la página de la etapa",
     "listed": "Visible",
     "listFailed": "No se ha podido cambiar dónde se muestra",
-    "reachTitle": "Parte de las simulaciones que alcanzan la puntuación objetivo {target}"
+    "reachTitle": "Parte de las simulaciones que alcanzan la puntuación objetivo {target}",
+    "onStage": "Esta fase"
   },
   "SharedRun": {
     "untitled": "Simulación compartida",
@@ -1215,7 +1218,8 @@
     "back": "Volver a {category}",
     "open": "Abrir página",
     "customizations": "Personalizaciones",
-    "usedWith": "Se usa con"
+    "usedWith": "Se usa con",
+    "fromSupportCard": "Carta de apoyo: {name}"
   },
   "PIdolPage": {
     "category": "Ídolos P",
@@ -1375,13 +1379,53 @@
     "older": "Más antiguos",
     "pageOf": "Página {page} de {pages}",
     "pages": "Páginas",
-    "firstDay": "Todo lo que ya estaba en el juego cuando empieza el historial de datos del sitio aparece en su primer día."
+    "firstDay": "Todo lo que ya estaba en el juego cuando empieza el historial de datos del sitio aparece en su primer día.",
+    "sinceLastVisit": "Novedades desde tu última visita: {list}.",
+    "listSeparator": ", ",
+    "see": "Ver novedades",
+    "dismiss": "Cerrar",
+    "count": {
+      "pIdols": "{n, plural, one {# P-idol} other {# P-idols}}",
+      "skillCards": "{n, plural, one {# carta de habilidad} other {# cartas de habilidad}}",
+      "pItems": "{n, plural, one {# P-item} other {# P-items}}",
+      "stages": "{n, plural, one {# etapa} other {# etapas}}"
+    },
+    "previewsAmong": " {n, plural, one {# está anunciado y aún no está en el juego.} other {# están anunciados y aún no están en el juego.}}"
   },
   "StageLesson": {
     "clearScore": "CLEAR",
     "perfectScore": "PERFECT",
     "bonusPercent": "Bonus de parámetro (%)",
     "note": "Introduce CLEAR y PERFECT como los muestra la lección (deja PERFECT vacío si no aparece); la lección termina en cuanto alcanza el último, aunque queden turnos. El bonus de parámetro es el % de ese parámetro en la pantalla de producción."
+  },
+  "RankOnStage": {
+    "about": "Tus configuraciones guardadas y recientes, cada una jugada {runs} veces en esta fase tal cual, de mejor a peor media. Carga una para simularla por completo.",
+    "play": "Jugar {count, plural, one {# configuración} other {# configuraciones}} aquí",
+    "again": "Jugar de nuevo",
+    "stop": "Detener",
+    "none": "Aún no tienes otras configuraciones para esta fase: simula o guarda alguna primero.",
+    "failed": "No se pudieron jugar. Inténtalo de nuevo.",
+    "from": "De {stage}"
+  },
+  "TranslatedNotice": {
+    "translated": "Tu navegador está traduciendo esta página. Gakumas Tools la tiene en {language}, con los nombres que usa el juego.",
+    "open": "Abrir en {language}",
+    "dismiss": "Cerrar"
+  },
+  "SupportCardPage": {
+    "back": "Todas las cartas de apoyo",
+    "listNote": "Cartas de apoyo tal como las muestra su pantalla de detalles, al nivel en que se leyó cada una. Se añaden más a medida que se leen en el juego.",
+    "skillCardSupport": "Apoyo de cartas de habilidad",
+    "events": "Eventos de apoyo",
+    "abilities": "Habilidades de apoyo",
+    "readAt": "Leída a Nv{level}, límite superado {limitBreak}",
+    "metaDescription": "{name}: carta de apoyo {rarity} de {type} ({plan}), sus eventos y habilidades tal como los muestra el juego",
+    "types": {
+      "vocal": "Vocal",
+      "dance": "Baile",
+      "visual": "Visual",
+      "assist": "Asistencia"
+    }
   },
   "SimulatorExtensions": {
     "enableSkillCardOrder": "Specify skill card order and turn order",

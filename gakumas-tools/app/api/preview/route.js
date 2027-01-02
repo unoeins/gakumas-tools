@@ -87,6 +87,10 @@ export async function GET(request) {
         }
       : null;
 
+  const costLabel = (
+    await getTranslations({ locale, namespace: "MemoryCalculator" })
+  )("cost");
+
   const groupCount = Math.min(isExam ? Math.ceil(skillCardIdGroups[0].length / 6) : skillCardIdGroups.length, MAX_GROUPS);
   const layout = previewLayout(
     groupCount,
@@ -113,14 +117,14 @@ export async function GET(request) {
   const anyFailed = entries.length > Object.keys(imageMap).length;
   // The bundled CJK fonts are subsets of the site's titles, so a stage name's
   // glyphs come from loadTextFonts; without them it's tried again in a minute.
+  // The cost chip's label is localized too, so it joins the text fonts.
+  const text = (stageName ?? "") + (score?.label ?? "") + costLabel;
+  const needsText = /[^\u0000-\u024f]/.test(text);
   const [fonts, textFonts] = await Promise.all([
-    loadFonts(stageName ? locale : undefined),
-    stageName ? loadTextFonts(stageName + (score?.label ?? ""), locale) : [],
+    loadFonts(stageName || needsText ? locale : undefined),
+    stageName || needsText ? loadTextFonts(text, locale) : [],
   ]);
-  const missingGlyphs =
-    !!stageName &&
-    /[^\u0000-\u024f]/.test(stageName + (score?.label ?? "")) &&
-    !textFonts.length;
+  const missingGlyphs = needsText && !textFonts.length;
 
   return renderImage(
     (
@@ -137,6 +141,7 @@ export async function GET(request) {
         stageName={stageName}
         params={params}
         score={score}
+        costLabel={costLabel}
       />
     ),
     {

@@ -22,7 +22,7 @@ import {
   StagePlayer,
   resetRand,
 } from "gakumas-engine";
-import { PDrinks } from "gakumas-data";
+import { PDrinks, PIdols, PItems, SkillCards } from "gakumas-data";
 import Alert from "@/components/Alert";
 import Button from "@/components/Button";
 import ButtonGroup from "@/components/ButtonGroup";
@@ -42,6 +42,7 @@ import StageStartStamina from "@/components/StageStartStamina";
 import StageCheers from "@/components/StageCheers";
 import StageLesson from "@/components/StageLesson";
 import TurnOrder from "@/components/TurnOrder";
+import WhatsNewNote from "@/components/WhatsNewNote";
 import LoadoutContext from "@/contexts/LoadoutContext";
 import SimulationRunsContext from "@/contexts/SimulationRunsContext";
 import WorkspaceContext from "@/contexts/WorkspaceContext";
@@ -55,7 +56,12 @@ import {
   workerCount,
 } from "@/simulator/workerPool";
 import c from "@/utils/classNames";
-import { countMonthly, countUse } from "@/utils/countUse";
+import {
+  countMonthly,
+  countUse,
+  countWeekly,
+  simulatorEntry,
+} from "@/utils/countUse";
 import { simulatorStageEvent } from "@/utils/featureUse";
 import { lessonResult } from "@/utils/lessonResult";
 import { createProgressStore } from "@/utils/progressStore";
@@ -67,7 +73,7 @@ import {
   takePendingShare,
 } from "@/utils/pendingListing";
 import { newManualSeed, replayingCallback } from "@/utils/manualReplay";
-import { extractLoadoutFields } from "@/utils/simulationRun";
+import { extractLoadoutFields, pIdolLabel } from "@/utils/simulationRun";
 import { bucketScores, getMedianScore, mergeResults } from "@/utils/simulator";
 import usePersistedState from "@/utils/usePersistedState";
 import ManualPlay from "./ManualPlay";
@@ -75,6 +81,8 @@ import SimulateButton from "./SimulateButton";
 import SimulatorButtons from "./SimulatorButtons";
 import SimulatorSubTools from "./SimulatorSubTools";
 import styles from "./Simulator.module.scss";
+import { reloadForChunk } from "@/utils/chunkReload";
+import { sendCrashReport } from "@/utils/crashReport";
 
 const LINK_PHASES = ["OP", "MID", "ED"];
 const NUM_RUNS_KEY = "gakumas-tools.simulator.numRuns";
@@ -167,6 +175,16 @@ export default function Simulator() {
   useEffect(() => {
     if (fromDex) countUse("dexSimulatorOpened");
   }, [fromDex]);
+  // How this browser first came to the simulator (kept once), and its
+  // weekly visit under it: which ways in bring players back the next week.
+  const entryRef = useRef(null);
+  useEffect(() => {
+    entryRef.current = simulatorEntry(
+      sharedQuery ? "shared" : fromDex ? "dex" : "plain",
+    );
+    countWeekly("Visitor", entryRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Back from signing in to share a result (share=1): Share opens again with
   // the run kept before sign-in, so the player can make its link.
   const [returnedShareRun, setReturnedShareRun] = useState(null);
@@ -271,6 +289,24 @@ export default function Simulator() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // A shared link opens with its score: the run starts on its own once the
+  // page has settled (the step after mount, so the run count is the one the
+  // page shows). It isn't the visitor using the link, so it counts only as
+  // sharedAutoRun; running, editing or taking it after still counts as use.
+  const [autoRunPending, setAutoRunPending] = useState(false);
+  useEffect(() => {
+    if (sharedQuery && strategy === "HeuristicStrategy") {
+      setAutoRunPending(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!autoRunPending) return;
+    setAutoRunPending(false);
+    countUse("sharedAutoRun");
+    runSimulationRef.current({ auto: true });
+  }, [autoRunPending]);
+
   const setResult = useCallback(
     (result, input) => {
       const { bucketedScores, bucketSize } = bucketScores(result.scores);
@@ -321,13 +357,20 @@ export default function Simulator() {
   function failSimulation(err) {
     console.error(err);
     countUse("simulationFailed");
+    // A worker that couldn't load (a deploy replaced its script) reloads the
+    // page, which keeps the loadout in its URL, rather than reporting a crash.
+    if (reloadForChunk(err)) return;
+    // The count says how often; the report says why (its page has the loadout).
+    sendCrashReport(err, "Simulation failed");
     setSimulatorData(null);
     setSimError(t("simulationFailed"));
   }
 
-  // This browser ran the simulator this month, and on this kind of stage.
+  // This browser ran the simulator this month (and week), and on this kind
+  // of stage.
   function countSimulatorUser() {
     countMonthly("simulatorUser");
+    countWeekly("User", entryRef.current);
     const stageEvent = simulatorStageEvent(stage.type);
     if (stageEvent) countMonthly(stageEvent);
   }
@@ -406,10 +449,12 @@ export default function Simulator() {
 
   const startSimulation = useCallback(() => runSimulationRef.current(), []);
 
-  async function runSimulation() {
-    reportUse();
-    countSimulatorUser();
-    if (fromDex) countUse("dexSimulatorRun");
+  async function runSimulation({ auto = false } = {}) {
+    if (!auto) {
+      reportUse();
+      countSimulatorUser();
+      if (fromDex) countUse("dexSimulatorRun");
+    }
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -480,10 +525,29 @@ export default function Simulator() {
     return planPDrinkTurns(engine, engine.strategy);
   }
 
+  // Cards, P-items and the P-idol shipped before the game showed them.
+  const previewNames = useMemo(() => {
+    const pIdol = PIdols.getById(config.idol.pIdolId);
+    const names = [
+      ...loadout.pItemIds.map((id) => PItems.getById(id)),
+      ...loadout.skillCardIdGroups.flat().map((id) => SkillCards.getById(id)),
+    ]
+      .filter((entity) => entity?.preview)
+      .map((entity) => entity.name);
+    if (pIdol?.preview) names.unshift(pIdolLabel(pIdol.id));
+    return [...new Set(names)];
+  }, [config.idol.pIdolId, loadout.pItemIds, loadout.skillCardIdGroups]);
+
   return (
     <div id="simulator_loadout" className={styles.loadoutEditor}>
       <div className={styles.configurator}>
+        {/* <WhatsNewNote /> */}
         {stage.preview && <Alert>{t("previewNote")}</Alert>}
+        {previewNames.length > 0 && (
+          <Alert>
+            {t("entityPreviewNote", { names: previewNames.join("、") })}
+          </Alert>
+        )}
         <div className={styles.stageRow}>
           <StageSelect />
           <IdolRoadStageLines stage={stage} pIdolId={config.idol.pIdolId} />

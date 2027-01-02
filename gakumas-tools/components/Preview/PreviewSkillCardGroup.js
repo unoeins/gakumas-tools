@@ -11,6 +11,7 @@ export default function PreviewSkillCardGroup({
   idolId,
   isEmpty,
   imageMap,
+  costLabel = "Cost",
   showCost,
 }) {
   const cost = cards
@@ -41,7 +42,7 @@ export default function PreviewSkillCardGroup({
       {!isEmpty && showCost && (
         <div style={styles.row}>
           <Raised radius={999} edge={COLORS.edge} style={styles.costChip}>
-            <span>Cost</span>
+            <span>{costLabel}</span>
             <span style={styles.costValue}>{cost.toLocaleString("en")}</span>
           </Raised>
         </div>

@@ -11,8 +11,7 @@ image_dirs = [
     "pItems/details",
     "skillCards/icons",
     "skillCards/details",
-    "pDrinks/icons",
-    "pDrinks/details",
+    "supportCards",
 ]
 
 

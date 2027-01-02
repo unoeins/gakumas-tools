@@ -288,7 +288,7 @@ export default function NiaCalculator() {
                   <>
                     <span className={shared.rankName}>{rank}</span>
                     <span className={shared.rankRating}>
-                      {TARGET_RATING_BY_RANK[rank].toLocaleString()}
+                      {TARGET_RATING_BY_RANK[rank].toLocaleString("en-US")}
                     </span>
                   </>
                 );
@@ -311,7 +311,7 @@ export default function NiaCalculator() {
                     <span className={styles.rankLabel}>{rankLabel}</span>
                     <FaCircleChevronDown />
                   </button>,
-                  ...recommended.map((score) => score.toLocaleString()),
+                  ...recommended.map((score) => score.toLocaleString("en-US")),
                 ];
               })}
           />
@@ -364,11 +364,11 @@ export default function NiaCalculator() {
           <div className={styles.voteStats}>
             <VoteStat
               label={t("gainedVotes")}
-              value={`+${gainedVotes.toLocaleString()}`}
+              value={`+${gainedVotes.toLocaleString("en-US")}`}
             />
             <VoteStat
               label={t("votesPostAudition")}
-              value={totalVotes.toLocaleString()}
+              value={totalVotes.toLocaleString("en-US")}
               tag={voteRank}
             />
           </div>

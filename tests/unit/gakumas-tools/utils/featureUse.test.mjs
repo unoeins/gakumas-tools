@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   FEATURE_EVENTS,
+  errorPageEvents,
   featureUseWrite,
   isoWeek,
 } from "../../../../gakumas-tools/utils/featureUse.js";
@@ -86,6 +87,15 @@ test("the simulator opened from a dex page, and run after, are counted", () => {
   }
 });
 
+test("a shared link's run starting on its own is counted apart", () => {
+  assert.ok(FEATURE_EVENTS.includes("sharedAutoRun"));
+  assert.equal(
+    featureUseWrite("sharedAutoRun", new Date("2026-12-24T00:00:00Z")).filter
+      ._id,
+    "2026-W52:sharedAutoRun",
+  );
+});
+
 test("the steps of listing a run on its stage's page are counted", () => {
   for (const event of ["stageListStarted", "stageListSignIn", "stageListed"]) {
     assert.ok(FEATURE_EVENTS.includes(event));
@@ -119,6 +129,9 @@ test("the player pages' use is counted weekly", () => {
     "pIdolPageOpened",
     "hifTop100Opened",
     "homeNewestClicked",
+    "whatsNewShown",
+    "whatsNewClicked",
+    "whatsNewDismissed",
   ]) {
     assert.ok(FEATURE_EVENTS.includes(event));
     assert.equal(
@@ -166,4 +179,135 @@ test("the error page and failed simulations are counted weekly", () => {
       `2026-W50:${event}`,
     );
   }
+});
+
+test("the error page counts where it was shown, and a chunk that failed to load", () => {
+  const plain = new Error("Cannot read properties of undefined");
+  assert.deepEqual(errorPageEvents("/ja/simulator", plain), [
+    "errorPageShown",
+    "errorPageSimulator",
+  ]);
+  assert.deepEqual(errorPageEvents("/", plain), [
+    "errorPageShown",
+    "errorPageHome",
+  ]);
+  assert.deepEqual(errorPageEvents("/en", plain), [
+    "errorPageShown",
+    "errorPageHome",
+  ]);
+  assert.deepEqual(
+    errorPageEvents("/zh-Hans/dex/reference/p-items/524", plain),
+    ["errorPageShown", "errorPageDex"],
+  );
+  assert.deepEqual(errorPageEvents("/s/abc", undefined), [
+    "errorPageShown",
+    "errorPageShared",
+  ]);
+  assert.deepEqual(errorPageEvents("/ko/constructor", plain), [
+    "errorPageShown",
+    "errorPageOther",
+  ]);
+  const chunk = Object.assign(new Error("Loading chunk 812 failed."), {
+    name: "ChunkLoadError",
+  });
+  assert.deepEqual(errorPageEvents("/calculator/hif", chunk), [
+    "errorPageShown",
+    "errorPageCalculator",
+    "errorPageChunk",
+  ]);
+  assert.ok(
+    errorPageEvents(
+      "/simulator",
+      new TypeError("Failed to fetch dynamically imported module: /x.js"),
+    ).includes("errorPageChunk"),
+  );
+  for (const path of [
+    "/",
+    "/simulator",
+    "/dex",
+    "/rehearsal",
+    "/memories",
+    "/calculator",
+    "/s/x",
+    "/other",
+  ]) {
+    for (const event of errorPageEvents(path, chunk)) {
+      assert.ok(FEATURE_EVENTS.includes(event), event);
+      assert.ok(featureUseWrite(event, new Date()), event);
+    }
+  }
+});
+
+test("each weekly simulator event is counted in its week, and nothing else is", async () => {
+  const { featureUseWrite, weeklySimulatorEvent, SIMULATOR_ENTRIES } =
+    await import("../../../../gakumas-tools/utils/featureUse.js");
+  const now = new Date("2026-12-24T00:00:00Z");
+  for (const kind of ["Visitor", "User"]) {
+    for (const entry of SIMULATOR_ENTRIES) {
+      const event = weeklySimulatorEvent(kind, entry);
+      for (const e of [event, `${event}Returning`]) {
+        assert.equal(featureUseWrite(e, now)?.filter._id, `2026-W52:${e}`);
+      }
+    }
+  }
+  assert.equal(weeklySimulatorEvent("Player", "dex"), null);
+  assert.equal(weeklySimulatorEvent("User", "home"), null);
+  assert.equal(featureUseWrite("simulatorWeekUserHome", now), null);
+});
+
+test("a visit counts the site, its part and its language once a month", async () => {
+  const { MONTHLY_EVENTS, siteVisitEvents } = await import(
+    "../../../../gakumas-tools/utils/featureUse.js"
+  );
+  const cases = [
+    ["/", "ja", "Home", "Ja"],
+    ["/en", "en", "Home", "En"],
+    ["/simulator", "ja", "Simulator", "Ja"],
+    ["/zh-Hans/simulator", "zh-Hans", "Simulator", "ZhHans"],
+    ["/dex", "ja", "Dex", "Ja"],
+    ["/dex/collection", "ja", "Dex", "Ja"],
+    ["/ko/dex/tier-list/skillCard", "ko", "TierList", "Ko"],
+    ["/dex/reference/p-idols/172", "ja", "DexReference", "Ja"],
+    ["/es/dex/new", "es", "DexNew", "Es"],
+    ["/hif-top100", "ja", "HifTop100", "Ja"],
+    ["/rehearsal", "ja", "Rehearsal", "Ja"],
+    ["/memories", "ja", "Memories", "Ja"],
+    ["/lesson-calculator", "ja", "Calculator", "Ja"],
+    ["/calculator", "ja", "Calculator", "Ja"],
+    ["/s/abc123", "ja", "Shared", "Ja"],
+    ["/shared", "en", "Shared", "En"],
+    ["/events/1", "ja", "Other", "Ja"],
+    ["/simulatorx", "ja", "Other", "Ja"],
+  ];
+  for (const [path, locale, section, lang] of cases) {
+    const events = siteVisitEvents(path, locale);
+    assert.deepEqual(
+      events,
+      ["siteVisitor", `siteVisitor${section}`, `siteVisitorLocale${lang}`],
+      path,
+    );
+    for (const event of events) {
+      assert.ok(MONTHLY_EVENTS.includes(event), event);
+      assert.ok(MONTHLY_EVENTS.includes(`${event}Returning`), event);
+      assert.ok(featureUseWrite(event, new Date()).filter._id.includes(":"));
+    }
+  }
+  assert.deepEqual(siteVisitEvents("/simulator", "xx"), [
+    "siteVisitor",
+    "siteVisitorSimulator",
+  ]);
+  assert.equal(MONTHLY_EVENTS.length, new Set(MONTHLY_EVENTS).size);
+});
+
+test("an install counts in its week, a home-screen open in its month", async () => {
+  const { MONTHLY_EVENTS } = await import(
+    "../../../../gakumas-tools/utils/featureUse.js"
+  );
+  assert.ok(FEATURE_EVENTS.includes("appInstalled"));
+  assert.ok(featureUseWrite("appInstalled", new Date()));
+  assert.ok(MONTHLY_EVENTS.includes("siteVisitorInstalled"));
+  assert.ok(MONTHLY_EVENTS.includes("siteVisitorInstalledReturning"));
+  assert.ok(
+    featureUseWrite("siteVisitorInstalled", new Date()).filter._id.includes(":"),
+  );
 });

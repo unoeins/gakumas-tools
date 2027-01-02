@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { useTranslations } from "next-intl";
+import WhatsNewNote from "@/components/WhatsNewNote";
 import CurrentSeason from "./CurrentSeason";
 import NewestPIdols from "./NewestPIdols";
 import ToolsList from "./ToolsList";
@@ -23,7 +24,8 @@ function Welcome() {
         <p>{t("introduction")}</p>
         <p className={styles.disclaimer}>{t("disclaimer")}</p>
       </div>
-      {/* <CurrentSeason />
+      {/* <WhatsNewNote />
+      <CurrentSeason />
       <NewestPIdols /> */}
       <ToolsList />
     </div>
